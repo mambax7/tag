@@ -1,3 +1,8 @@
+<h5>2.35.0 RC 2          [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.27,  PHP 8.1.2
+<hr>
+- temp fix for strict typing (mamba)
+- various cosmetics (mamba)
+
 <h5>2.35.0 RC 1          [2021-12-21]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26,  PHP 8.1.0
 <hr>
 - minimum PHP version: 7.4 (mamba)
