@@ -79,7 +79,7 @@ class Issues
      * Function to put HTTP headers in an array
      *
      * @param resource $curl
-     *
+     * @param string $hdrLine
      * @return int length of header line put into array
      */
     public function handleHeaderLine($curl, string $hdrLine): int
@@ -111,9 +111,9 @@ class Issues
     /**
      * Returns response from involking Curl
      *
-     * @param bool $serialized (default = false)
+     * @param bool|string $serialized (default = false)
      */
-    public function getCurlResponse(bool $serialized = false): string
+    public function getCurlResponse(bool $serialized = false)
     {
         return $serialized ? \serialize(\base64_encode($this->curl_response)) : $this->curl_response;
     }
@@ -258,7 +258,7 @@ class Issues
 
         $_SESSION[$this->getsKeyEtag()]     = \serialize(\base64_encode($hdrEtag));
         $_SESSION[$this->getsKeyHdrSize()]  = \serialize($this->hdrSize);
-        $_SESSION[$this->getsKeyResponse()] = \serialize(\base64_encode($this->curl_response));
+        $_SESSION[$this->getsKeyResponse()] = \serialize(\base64_encode((string)$this->curl_response));
 
         return $this->hdrSize;
     }

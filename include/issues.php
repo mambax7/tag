@@ -84,9 +84,9 @@ if ($modIssues->getCachedEtag()) {
     $curl_response = $modIssues->getCurlResponse();
 }
 
-$hdr        = mb_substr($curl_response, 0, $hdrSize);
-$rspSize    = mb_strlen($curl_response) - $hdrSize;
-$response   = mb_substr($curl_response, -$rspSize);
+$hdr        = mb_substr((string)$curl_response, 0, $hdrSize);
+$rspSize    = mb_strlen((string)$curl_response) - $hdrSize;
+$response   = mb_substr((string)$curl_response, -$rspSize);
 $issuesObjs = json_decode($response); //get as objects
 
 // isue table
