@@ -15,7 +15,7 @@ namespace XoopsModules\Tag;
 /**
  * Tag form element for form input
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
  * @license         {@link https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU GPL 2}
  * @author          Kazumi Ono (AKA onokazu) https://www.myweb.ne.jp/, https://jp.xoops.org/
  * @author          ZySpec <zyspec@yahoo.com>

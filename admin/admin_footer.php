@@ -12,7 +12,7 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
  * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
  * @author          Mamba {@link https://xoops.org}
  * @since           2.31

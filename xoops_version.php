@@ -12,7 +12,7 @@
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
  * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
@@ -26,7 +26,7 @@ $moduleDirName = basename(__DIR__);
 // ------------------- Information ------------------- /
 $modversion = [
     'version'             => '2.35.0',
-    'module_status'       => 'RC-1',
+    'module_status'       => 'RC-2 NOT RELEASED',
     'release_date'        => '2021/12/21',
     'name'                => _MI_TAG_NAME,
     'description'         => _MI_TAG_DESC,

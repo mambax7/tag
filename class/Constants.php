@@ -21,7 +21,7 @@ namespace XoopsModules\Tag;
  * the value(s) before module installation. Additionally the module may not
  * work correctly if trying to upgrade if these values have been changed.
  *
- * @copyright    {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright    {@link https://xoops.org/ The XOOPS Project}
  * @license      {@link https://www.gnu.org/licenses/gpl-2.0.html GNU Public License}
  * @author       ZySpec <zyspec@yahoo.com>
  * @since        2.33

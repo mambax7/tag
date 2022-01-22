@@ -15,7 +15,7 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
  * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
