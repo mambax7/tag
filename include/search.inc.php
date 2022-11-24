@@ -13,7 +13,7 @@
  * XOOPS tag management module
  *
  * @copyright       {@link https://xoops.org/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -23,6 +23,15 @@ use XoopsModules\Tag\Helper;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
+/**
+ * @param $queryarray
+ * @param $andor
+ * @param $limit
+ * @param $offset
+ * @param $userid
+ *
+ * @return array
+ */
 function tag_search($queryarray, $andor, $limit, $offset, $userid)
 {
     $ret   = [];
@@ -49,6 +58,7 @@ function tag_search($queryarray, $andor, $limit, $offset, $userid)
         }
     }
     if ($sortby) {
+        /** @var array $sbArray */
         $sbArray = explode(' ', $sortby);
         if (0 < count($sbArray)) {
             $criteria->setSort($sbArray[0]);

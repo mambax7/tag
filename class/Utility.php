@@ -30,7 +30,8 @@ class Utility extends Common\SysUtility
                 $configHandler = \xoops_getHandler('config');
 
                 $criteria = new \Criteria('conf_modid', $mid);
-                $configs  = $configHandler->getConfigs($criteria);
+                /** @var Array $configs */
+                $configs = $configHandler->getConfigs($criteria);
                 /** @var \XoopsConfigItem $obj */
                 foreach ($configs as $obj) {
                     $moduleConfig[$obj->getVar('conf_name')] = $obj->getConfValueForOutput();

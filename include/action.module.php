@@ -13,7 +13,7 @@
  * XOOPS tag management module
  *
  * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
@@ -21,7 +21,7 @@
 use XoopsModules\Tag;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
-defined('TAG_INI') || require_once __DIR__ . '/vars.php';
+defined('TAG_INI') || require __DIR__ . '/vars.php';
 
 /**
  * @deprecated

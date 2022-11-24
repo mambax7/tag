@@ -4,6 +4,9 @@ namespace XoopsModules\Tag;
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ *
+ */
 class FormTagTest extends TestCase
 {
     public function testRender(): void

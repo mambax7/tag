@@ -16,7 +16,7 @@ namespace XoopsModules\Tag\Common;
  */
 
 /**
- * @license      https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @copyright    https://xoops.org 2000-2021 &copy; XOOPS Project
  * @author       ZySpec <zyspec@yahoo.com>
  * @author       Mamba <mambax7@gmail.com>
@@ -169,7 +169,7 @@ class SysUtility
         // copy content of the record you wish to clone
         $sql    = "SELECT * FROM $table WHERE $idField='" . $id . "' ";
         $result = $GLOBALS['xoopsDB']->query($sql);
-        if ($result instanceof \mysqli_result) {
+        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
             $tempTable = $GLOBALS['xoopsDB']->fetchArray($result, \MYSQLI_ASSOC);
         } else {
             //            trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
@@ -179,7 +179,7 @@ class SysUtility
         }
 
         //        $result = $GLOBALS['xoopsDB']->query($sql);
-        //        if ($result instanceof \mysqli_result) {
+        //        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
         //            $result_array = $GLOBALS['xoopsDB']->fetchArray($result);
         //        } else {
         //            trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);

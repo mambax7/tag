@@ -13,7 +13,7 @@
  * XOOPS tag management module
  *
  * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
@@ -63,7 +63,7 @@ if (!empty($tagid)) { // have a tag_id, so check to see if it yields a valid Tag
     }
     $tag_term = $tagObj->getVar('tag_term', 'n');
 } elseif (!empty($tag_term)) {
-    if (!$tags_obj = $tagHandler->getObjects(new \Criteria('tag_term', $myts->addSlashes(trim($tag_term))))) {
+    if (!$tags_obj = $tagHandler->getObjects(new \Criteria('tag_term', $GLOBALS['xoopsDB']->escape(trim($tag_term))))) {
         $helper->redirect('index.php', Constants::REDIRECT_DELAY_MEDIUM, _MD_TAG_INVALID);
     }
     $tagObj = $tags_obj[0];

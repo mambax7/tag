@@ -16,21 +16,23 @@ namespace XoopsModules\Tag;
  * XOOPS tag management module
  *
  * @copyright      {@link https://xoops.org/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
  */
 (\defined('XOOPS_ROOT_PATH') && ($GLOBALS['xoopsModule'] instanceof \XoopsModule)) || exit('Restricted access');
 
+/**
+ *
+ */
 class Tagbar
 {
     /**
      * Display tag list
      *
-     * @param int|array $tags  array of tag string
-     *                         OR
+     * @param int|array|string $tags array of tag string
+     *
      * @return array
-     * {@internal param int $itemid }}
      */
     public function getTagbar($tags, int $catid = 0, int $modid = 0): array
     {

@@ -16,7 +16,7 @@ namespace XoopsModules\Tag;
  * XOOPS tag management module
  *
  * @copyright       {@link https://xoops.org/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -68,7 +68,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
                . ' ORDER BY o.tag_count DESC';
 
         $result = $this->db->query($sql);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow[$this->keyName]] = $myrow['tag_term'];
             }
@@ -336,7 +336,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         }
 
         $result = $this->db->query($sql, $limit, $start);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow[$this->keyName]] = [
                     'id'     => $myrow[$this->keyName],
@@ -381,7 +381,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         $sql =     $sql_select . " " . $sql_from . " " . $sql_where;
         */
         $result = $this->db->query($sql);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
             [$ret] = (int)$this->db->fetchRow($result);
         } else {
             \trigger_error($this->db->error());
@@ -434,7 +434,8 @@ class TagHandler extends \XoopsPersistableObjectHandler
         }
 
         $result = $this->db->query($sql, $limit, $start);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
+            /** @var array $myrow */
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow['tl_id']] = [
                     'itemid' => $myrow['tag_itemid'],
@@ -473,7 +474,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
 
             $sql    = $sql_select . ' ' . $sql_from . ' ' . $sql_where;
             $result = $this->db->query($sql);
-            if ($result instanceof \mysqli_result) {
+            if ($this->db->isResultSet($result)) {
                 [$temp] = $this->db->fetchRow($result);
                 $ret = (int)$temp[0];
             } else {

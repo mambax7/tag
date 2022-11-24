@@ -45,12 +45,13 @@ class TestdataButtons
     /**
      * Load the test button configuration
      */
-    public static function loadButtonConfig(Admin $adminObject): void
+    public static function loadButtonConfig($adminObject): void
     {
         $moduleDirName       = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper  = \mb_strtoupper($moduleDirName);
         $helper              = Helper::getInstance();
         $yamlFile            = $helper->path('/config/admin.yml');
+        /** @var Array $config */
         $config              = Yaml::readWrapped($yamlFile); // work with phpmyadmin YAML dumps
         $displaySampleButton = $config['displaySampleButton'];
 
@@ -69,27 +70,29 @@ class TestdataButtons
 
     /**
      * Hide the test buttons
+     *
+     * @return void
      */
     public static function hideButtons(): void
     {
-        $helper                     = Helper::getInstance();
-        $yamlFile                   = $helper->path('config/admin.yml');
+        $yamlFile                   = \dirname(__DIR__, 2) . '/config/admin.yml';
         $app                        = [];
-        $app['displaySampleButton'] = self::HIDE_BUTTONS;
+        $app['displaySampleButton'] = 0;
         Yaml::save($app, $yamlFile);
-        $helper->redirect('admin/index.php', Constants::REDIRECT_DELAY_NONE, '');
+        \redirect_header('index.php', 0, '');
     }
 
     /**
      * Show the test buttons
+     *
+     * @return void
      */
     public static function showButtons(): void
     {
-        $helper                     = Helper::getInstance();
-        $yamlFile                   = $helper->path('config/admin.yml');
+        $yamlFile                   = \dirname(__DIR__, 2) . '/config/admin.yml';
         $app                        = [];
-        $app['displaySampleButton'] = self::SHOW_BUTTONS;
+        $app['displaySampleButton'] = 1;
         Yaml::save($app, $yamlFile);
-        $helper->redirect('admin/index.php', Constants::REDIRECT_DELAY_NONE, '');
+        \redirect_header('index.php', 0, '');
     }
 }

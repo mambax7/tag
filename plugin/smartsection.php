@@ -14,7 +14,7 @@
  * XOOPS tag management module
  *
  * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.0.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @version         $Id: article.php 2292 2008-10-12 04:53:18Z phppp $

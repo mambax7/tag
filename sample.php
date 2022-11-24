@@ -23,7 +23,7 @@ redirect_header('../../index.php', 0);
  * XOOPS tag management module
  *
  * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
@@ -206,8 +206,9 @@ function mymodule_tag_block_top_show(array $options)
 
 /**
  * @param array $options
+ * @return string|null
  */
-function mymodule_tag_block_top_edit(array $options): string
+function mymodule_tag_block_top_edit(array $options): ?string
 {
     require_once $GLOBALS['xoops']->path('/modules/tag/blocks/block.php');
 

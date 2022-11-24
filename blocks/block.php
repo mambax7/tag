@@ -13,7 +13,7 @@
  * XOOPS tag management module
  *
  * @copyright       {@link https://xoops.org/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -235,12 +235,12 @@ function tag_block_cloud_edit(array $options): string
  *                          $options[0] - number of tags to display
  *                          $options[1] - time duration, in days, 0 for all the time
  *                          $options[2] - sort: a - alphabet; c - count; t - time
- * @return array|bool
+ * @return array|null
  */
-function tag_block_top_show(array $options, string $dirname = '', int $catid = 0)
+function tag_block_top_show(array $options, string $dirname = '', int $catid = 0): ?array
 {
     if (!xoops_isActiveModule('tag')) {
-        return false;
+        return null;
     }
 
     if (empty($dirname)) {
@@ -334,7 +334,7 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 //GROUP BY o.tag_id
 //ORDER BY count_tag DESC' . ' LIMIT ' . $options[0];
 //    $result = $GLOBALS['xoopsDB']->query($sql);
-//    if ($result instanceof \mysqli_result) {
+//    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
 //        $tags_array2     = [];
 //        $tags_data_array2 = [];
 //        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
@@ -367,12 +367,13 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 }
 
 /**
- * @return string|false
+ * @param array $options
+ * @return string|null
  */
-function tag_block_top_edit(array $options)
+function tag_block_top_edit(array $options): ?string
 {
     if (!xoops_isActiveModule('tag')) {
-        return false;
+        return null;
     }
 
     $form = _MB_TAG_ITEMS . ":&nbsp;&nbsp;<input type='number' name='options[0]' value='{$options[0]}' min='0' ><br>\n";

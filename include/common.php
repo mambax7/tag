@@ -91,7 +91,7 @@ if (is_object($helper->getModule())) {
     $GLOBALS['xoopsTpl']->assign('pathModIcon16', XOOPS_URL . '/modules/' . $moduleDirName . '/' . $pathModIcon16);
     $GLOBALS['xoopsTpl']->assign('pathModIcon32', $pathModIcon32);
 
-    //This is needed or it will not work in blocks.
+    //This is needed, or it will not work in blocks.
     global $tagIsAdmin;
 
     // Load only if module is installed
@@ -99,4 +99,11 @@ if (is_object($helper->getModule())) {
         // Find if the user is admin of the module
         $tagIsAdmin = $helper->isUserAdmin();
     }
+}
+
+xoops_loadLanguage('main', $moduleDirName);
+if (class_exists('D3LanguageManager')) {
+    require_once XOOPS_TRUST_PATH . "/libs/altsys/class/D3LanguageManager.class.php";
+    $langman = D3LanguageManager::getInstance();
+    $langman->read('main.php', $moduleDirName);
 }

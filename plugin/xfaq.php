@@ -13,7 +13,7 @@
  * XOOPS tag management module
  *
  * @copyright       Gregory Mage (Aka Mage)
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Gregory Mage (Aka Mage)
  * @since           1.00
  */

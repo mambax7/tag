@@ -17,7 +17,7 @@ namespace XoopsModules\Tag;
  *
  * @copyright       {@link https://xoops.org/ The XOOPS Project}
  * @license         {@link https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU GPL 2}
- * @author          Kazumi Ono (AKA onokazu) https://www.myweb.ne.jp/, https://jp.xoops.org/
+ * @author          Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, http://jp.xoops.org/
  * @author          ZySpec <zyspec@yahoo.com>
  * @since           2.33
  */
