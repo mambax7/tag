@@ -1,0 +1,90 @@
+tag_tag:
+    options: 'ENGINE=MyISAM DEFAULT CHARSET=utf8mb4'
+    columns:
+        -
+            name: tag_id
+            attributes: ' int unsigned  NOT NULL auto_increment'
+        -
+            name: tag_term
+            attributes: " varchar(64)  NOT NULL  DEFAULT '' "
+        -
+            name: tag_status
+            attributes: " tinyint unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_count
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+    keys:
+        PRIMARY:
+            columns: tag_id
+            unique: true
+        tag_status:
+            columns: tag_status
+            unique: false
+        tag_term:
+            columns: tag_term
+            unique: false
+tag_link:
+    options: 'ENGINE=MyISAM DEFAULT CHARSET=utf8mb4'
+    columns:
+        -
+            name: tl_id
+            attributes: ' int unsigned  NOT NULL auto_increment'
+        -
+            name: tag_id
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_modid
+            attributes: " smallint unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_catid
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_itemid
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_time
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+    keys:
+        PRIMARY:
+            columns: tl_id
+            unique: true
+        tag_id:
+            columns: tag_id
+            unique: false
+        tag_item:
+            columns: 'tag_modid, tag_catid, tag_itemid'
+            unique: false
+        tag_time:
+            columns: tag_time
+            unique: false
+tag_stats:
+    options: 'ENGINE=MyISAM DEFAULT CHARSET=utf8mb4'
+    columns:
+        -
+            name: ts_id
+            attributes: ' int unsigned  NOT NULL auto_increment'
+        -
+            name: tag_id
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_modid
+            attributes: " smallint unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_catid
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+        -
+            name: tag_count
+            attributes: " int unsigned  NOT NULL  DEFAULT '0' "
+    keys:
+        PRIMARY:
+            columns: ts_id
+            unique: true
+        tag_count:
+            columns: tag_count
+            unique: false
+        tag_id:
+            columns: tag_id
+            unique: false
+        tag_modid:
+            columns: tag_modid
+            unique: false

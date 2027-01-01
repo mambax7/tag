@@ -12,17 +12,21 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
 use Xmf\Request;
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Get item fields:
@@ -55,7 +59,7 @@ function article_tag_iteminfo(array &$items): bool
 
     /** @var \XoopsModules\Article\ArticleHandler $itemHandler */
     $itemHandler = \XoopsModules\Article\Helper::getInstance()->getHandler('Article');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('art_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('art_id', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -65,7 +69,7 @@ function article_tag_iteminfo(array &$items): bool
                 'uid'     => $item_obj->getVar('uid'),
                 'link'    => "view.article.php?article={$item_id}",
                 'time'    => $item_obj->getVar('art_time_publish'),
-                'tags'    => Utility::tag_parse_tag($item_obj->getVar('art_keywords', 'n')),
+                'tags'    => Utility::parseTag($item_obj->getVar('art_keywords', 'n')),
                 'content' => '',
             ];
         }
@@ -90,10 +94,9 @@ function article_tag_synchronization(int $mid): bool
     /** @var \XoopsModules\Tag\LinkHandler $itemHandler */
     $linkHandler = Helper::getInstance()->getHandler('Link');
 
-    //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = Request::getInt('mid');
+//    $mid = Request::getInt('mid');
     /* clear tag-item links */
-    /** {@internal the following statement isn't really needed any more (MySQL is really old)
+    /** {@internal the following statement isn't really needed any more (MySQL is very old)
      *   and some hosting companies block the $GLOBALS['xoopsDB']->getServerVersion() function for security
      *   reasons. }}
      */
@@ -115,7 +118,7 @@ function article_tag_synchronization(int $mid): bool
                  . " OR aa.art_time_publish < 1)";
         }
     */
-    if (!$result = $linkHandler->db->queryF($sql)) {
+    if (!$result = $linkHandler->db->exec($sql)) {
         //xoops_error($linkHandler->db->error());
     }
 

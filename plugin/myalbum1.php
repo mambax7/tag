@@ -12,17 +12,21 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
 use Xmf\Request;
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Get item fields:
@@ -57,7 +61,7 @@ function myalbum1_tag_iteminfo(array &$items): bool
     /** @var \Myalbum1PhotosHandler $itemHandler */
     $itemHandler = $helper->getHandler('Photos');
     $textHandler = $helper->getHandler('Text');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('lid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('lid', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -68,7 +72,7 @@ function myalbum1_tag_iteminfo(array &$items): bool
                 'uid'     => $item_obj->getVar('submitter'),
                 'link'    => "photo.php?lid={$item_id}&cid=" . $item_obj->getVar('cid'),
                 'time'    => $item_obj->getVar('date'),
-                'tags'    => Utility::tag_parse_tag($item_obj->getVar('tags', 'n')),
+                'tags'    => Utility::parseTag($item_obj->getVar('tags', 'n')),
                 'content' => $GLOBALS['myts']->displayTarea($text->getVar('description'), 1, 1, 1, 1, 1, 1),
             ];
         }
@@ -92,9 +96,9 @@ function myalbum1_tag_synchronization(int $mid): bool
     $linkHandler = Helper::getInstance()->getHandler('Link'); //@var \XoopsModules\Tag\Handler $tagHandler
 
     //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = Request::getInt('mid');
+//    $mid = Request::getInt('mid');
 
-    /* clear tag-item links */ /** {@internal the following statement isn't really needed any more (MySQL is really old)
+    /* clear tag-item links */ /** {@internal the following statement isn't really needed any more (MySQL is very old)
  *   and some hosting companies block the $GLOBALS['xoopsDB']->getServerVersion() function for security
  *   reasons. }
  */
@@ -112,7 +116,7 @@ function myalbum1_tag_synchronization(int $mid): bool
                 "        )";
         endif;
     */
-    if (!$result = $linkHandler->db->queryF($sql)) {
+    if (!$result = $linkHandler->db->exec($sql)) {
         //xoops_error($linkHandler->db->error());
     }
 

@@ -10,21 +10,28 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
-use XoopsModules\Tag;
+use Xmf\Database\Migrate;
+use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Common\Configurator;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
 if ((!defined('XOOPS_ROOT_PATH')) || !($GLOBALS['xoopsUser'] instanceof \XoopsUser)
     || !$GLOBALS['xoopsUser']->isAdmin()) {
     exit('Restricted access' . PHP_EOL);
 }
 
-$moduleDirName      = \basename(\dirname(__DIR__, 2));
+$moduleDirName      = \basename(\dirname(__DIR__));
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-xoops_loadLanguage('common', $moduleDirName);
+$helper = \XoopsModules\Tag\Helper::getInstance();
+$helper->loadLanguage('common');
 
 /**
  * Prepares system prior to attempting to install module
@@ -34,11 +41,18 @@ xoops_loadLanguage('common', $moduleDirName);
  */
 function xoops_module_pre_update_tag(\XoopsModule $module): bool
 {
-    /** @var Tag\Helper $helper */
-    /** @var Tag\Utility $utility */
+    require_once __DIR__ . '/moduletools_pack_runtime.php';
+    $dependencyError = tag_pack_runtime_error();
+    if ($dependencyError !== '') {
+        $module->setErrors($dependencyError);
+        return false;
+    }
+
+    /** @var Helper $helper */
+    /** @var Utility $utility */
     $moduleDirName = \basename(\dirname(__DIR__));
-    $helper        = Tag\Helper::getInstance();
-    $utility       = new Tag\Utility();
+    $helper        = Helper::getInstance();
+    $utility       = new Utility();
 
     $xoopsSuccess = $utility::checkVerXoops($module);
     $phpSuccess   = $utility::checkVerPhp($module);
@@ -53,31 +67,55 @@ function xoops_module_pre_update_tag(\XoopsModule $module): bool
  *
  * @return bool true if update successful, false if not
  */
-function xoops_module_update_tag(\XoopsModule $module, $previousVersion = null): bool
+function xoops_module_update_tag(\XoopsModule $module, int|string|null $previousVersion = null): bool
 {
+    require_once __DIR__ . '/moduletools_pack_runtime.php';
+    $dependencyError = tag_pack_runtime_error();
+    if ($dependencyError !== '') {
+        $module->setErrors($dependencyError);
+        return false;
+    }
+
     global $xoopsDB;
-    $moduleDirName = \basename(\dirname(__DIR__));
+    $moduleDirName = (string) ($module->getVar('dirname') ?: \basename(\dirname(__DIR__)));
 
-    /** @var Tag\Helper $helper */
-    /** @var Tag\Utility $utility */
-    /** @var Tag\Common\Configurator $configurator */
-    $helper       = Tag\Helper::getInstance();
-    $utility      = new Tag\Utility();
-    $configurator = new Tag\Common\Configurator();
+    $migrator = new Migrate($moduleDirName);
+    if (!$migrator->synchronizeSchema(true)) {
+        $module->setErrors('Schema migration failed: ' . $migrator->getLastError());
 
-    if ($previousVersion < 236) {
+        return false;
+    }
+
+    /** @var Helper $helper */
+    /** @var Utility $utility */
+    /** @var Configurator $configurator */
+    $helper       = Helper::getInstance();
+    $utility      = new Utility();
+    $configurator = new Configurator(\dirname(__DIR__));
+
+    $prevStr = (string) ($previousVersion ?? '0');
+    if (1 === \preg_match('/^\d{3,}$/', $prevStr)) {
+        // Legacy XOOPS 2.5 integer versions like 235 -> 2.35.0
+        $num     = (int) $prevStr;
+        $prevStr = \sprintf('%d.%02d.0', (int) \floor($num / 100), $num % 100);
+    }
+
+    if (\version_compare($prevStr, '2.36.0', '<')) {
+        $moduleRoot = $GLOBALS['xoops']->path('modules/' . $moduleDirName);
+
         //delete old HTML templates
-        if (count($configurator->templateFolders) > 0) {
+        if ((is_countable($configurator->templateFolders) ? count($configurator->templateFolders) : 0) > 0) {
             foreach ($configurator->templateFolders as $folder) {
                 $templateFolder = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $folder);
-                if (is_dir($templateFolder)) {
+                if (is_dir($templateFolder) && Filesystem::isWithin($templateFolder, $moduleRoot)) {
                     $templateList = array_diff(scandir($templateFolder, SCANDIR_SORT_NONE), ['..', '.']);
                     foreach ($templateList as $k => $v) {
-                        $fileInfo = new \SplFileInfo($templateFolder . $v);
-                        if ('html' === $fileInfo->getExtension() && 'index.html' !== $fileInfo->getFilename()) {
-                            if (is_file($templateFolder . $v)) {
-                                unlink($templateFolder . $v);
-                            }
+                        $filePath = $templateFolder . $v;
+                        $fileInfo = new \SplFileInfo($filePath);
+                        if ('html' === $fileInfo->getExtension() && 'index.html' !== $fileInfo->getFilename()
+                            && \is_file($filePath) && Filesystem::isWithin($filePath, $moduleRoot)
+                        ) {
+                            Filesystem::delete($filePath);
                         }
                     }
                 }
@@ -85,38 +123,34 @@ function xoops_module_update_tag(\XoopsModule $module, $previousVersion = null):
         }
 
         //  ---  DELETE OLD FILES ---------------
-        if (count($configurator->oldFiles) > 0) {
-            //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
+        if ((is_countable($configurator->oldFiles) ? count($configurator->oldFiles) : 0) > 0) {
             foreach (array_keys($configurator->oldFiles) as $i) {
                 $tempFile = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $configurator->oldFiles[$i]);
-                if (is_file($tempFile)) {
-                    unlink($tempFile);
+                if (\is_file($tempFile) && Filesystem::isWithin($tempFile, $moduleRoot)) {
+                    Filesystem::delete($tempFile);
                 }
             }
         }
 
         //  ---  DELETE OLD FOLDERS ---------------
-        xoops_load('XoopsFile');
-        if (count($configurator->oldFolders) > 0) {
-            //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
+        if ((is_countable($configurator->oldFolders) ? count($configurator->oldFolders) : 0) > 0) {
             foreach (array_keys($configurator->oldFolders) as $i) {
                 $tempFolder = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $configurator->oldFolders[$i]);
-                /** @var XoopsObjectHandler $folderHandler */
-                $folderHandler = XoopsFile::getHandler('folder', $tempFolder);
-                $folderHandler->delete($tempFolder);
+                if (is_dir($tempFolder) && Filesystem::isWithin($tempFolder, $moduleRoot)) {
+                    Filesystem::deleteDirectory($tempFolder);
+                }
             }
         }
 
         //  ---  CREATE FOLDERS ---------------
-        if (count($configurator->uploadFolders) > 0) {
-            //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
+        if ((is_countable($configurator->uploadFolders) ? count($configurator->uploadFolders) : 0) > 0) {
             foreach (array_keys($configurator->uploadFolders) as $i) {
                 $utility::createFolder($configurator->uploadFolders[$i]);
             }
         }
 
         //  ---  COPY blank.png FILES ---------------
-        if (count($configurator->copyBlankFiles) > 0) {
+        if ((is_countable($configurator->copyBlankFiles) ? count($configurator->copyBlankFiles) : 0) > 0) {
             $file = \dirname(__DIR__) . '/assets/images/blank.png';
             foreach (array_keys($configurator->copyBlankFiles) as $i) {
                 $dest = $configurator->copyBlankFiles[$i] . '/blank.png';
@@ -125,17 +159,24 @@ function xoops_module_update_tag(\XoopsModule $module, $previousVersion = null):
         }
 
         //delete .html entries from the tpl table
-        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . '\' AND `tpl_file` LIKE \'%.html%\'';
-        $GLOBALS['xoopsDB']->queryF($sql);
+        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
+        $GLOBALS['xoopsDB']->exec($sql);
+
+        //delete old .html entries from the newblocks table
+        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newblocks') . " WHERE `mid` = '" . $module->getVar('mid') . "' AND `template` LIKE '%.html%'";
+        $GLOBALS['xoopsDB']->exec($sql);
 
         /* Do some synchronization */
         require $GLOBALS['xoops']->path('/modules/' . $module->getVar('dirname') . '/include/functions.recon.php');
         tag_synchronization();
 
-        /** @var \XoopsGroupPermHandler $grouppermHandler */
+        /** @var \XoopsGroupPermHandler|false $grouppermHandler */
         $grouppermHandler = xoops_getHandler('groupperm');
+        if ($grouppermHandler instanceof \XoopsGroupPermHandler) {
+            return (bool) $grouppermHandler->deleteByModule((int) $module->getVar('mid'), 'item_read');
+        }
 
-        return $grouppermHandler->deleteByModule($module->getVar('mid'), 'item_read');
+        return false;
     }
 
     return true;

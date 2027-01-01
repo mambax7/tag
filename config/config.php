@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
@@ -21,7 +21,7 @@ $moduleDirName      = \basename(\dirname(__DIR__));
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 require_once \dirname(__DIR__) . '/include/common.php';
 
-return (object)[
+return [
     'name'           => $moduleDirNameUpper . ' Module Configurator',
     'paths'          => [
         'dirname'    => $moduleDirName,

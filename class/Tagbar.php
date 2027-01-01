@@ -2,6 +2,8 @@
 
 namespace XoopsModules\Tag;
 
+use Xoops\Helpers\Utility\HtmlBuilder;
+
 /*
  You may not change or alter any portion of this comment or credits
  of supporting developers from this source code or any supporting source code
@@ -15,8 +17,8 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
  */
@@ -27,12 +29,12 @@ class Tagbar
     /**
      * Display tag list
      *
-     * @param int|array $tags  array of tag string
-     *                         OR
+     * @param int|array|string $tags array of tag string
+     * @param int              $catid
+     * @param int              $modid
      * @return array
-     * {@internal param int $itemid }}
      */
-    public function getTagbar($tags, int $catid = 0, int $modid = 0): array
+    final public function getTagbar($tags, int $catid = 0, int $modid = 0): array
     {
         static $loaded, $delimiter;
 
@@ -41,7 +43,7 @@ class Tagbar
         }
 
         $helper = Helper::getInstance();
-        Utility::tag_define_url_delimiter();
+        Utility::defineUrlDelimiter();
         if (null === $loaded) {
             require_once $helper->path('include/vars.php');
             $helper->loadLanguage('main'); // load Main lang file
@@ -60,18 +62,19 @@ class Tagbar
             }
             /** @var \XoopsModules\Tag\TagHandler $tagHandler */
             $tagHandler = $helper->getHandler('Tag');
-            if (!$tags = $tagHandler->getByItem($tags, $modid, $catid)) {
+            if (!$tags = $tagHandler->getByItem((int) $tags, $modid, $catid)) {
                 return [];
             }
             // if ready, do nothing
         } elseif (\is_array($tags)) {
             // parse
-        } elseif (!$tags = Utility::tag_parse_tag($tags)) {
+        } elseif (!$tags = Utility::parseTag($tags)) {
             return [];
         }
         $tags_data = [];
         foreach ($tags as $tag) {
-            $tags_data[] = "<a href='" . $helper->url('view.tag.php' . URL_DELIMITER . \urlencode($tag)) . "' title='" . \htmlspecialchars($tag, \ENT_QUOTES | \ENT_HTML5) . "'>" . \htmlspecialchars($tag, \ENT_QUOTES | \ENT_HTML5) . '</a>';
+            $escapedTag  = HtmlBuilder::escape((string) $tag);
+            $tags_data[] = "<a href='" . $helper->url('view.tag.php' . URL_DELIMITER . \urlencode((string) $tag)) . "' title='{$escapedTag}'>{$escapedTag}</a>";
         }
 
         return [

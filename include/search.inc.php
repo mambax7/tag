@@ -12,19 +12,33 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
-use XoopsModules\Tag\Constants;
-use XoopsModules\Tag\Helper;
+use XoopsModules\Tag\{
+    Constants,
+    Helper
+};
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
-function tag_search($queryarray, $andor, $limit, $offset, $userid)
+/**
+ * @param array|string $queryarray
+ * @param string $andor
+ * @param int $limit
+ * @param int $offset
+ * @param int $userid
+ *
+ * @return array
+ */
+function tag_search($queryarray, string $andor, int $limit, int $offset, int $userid)
 {
+    $sortby = null;
     $ret   = [];
     $count = is_array($queryarray) ? count($queryarray) : 0;
     if (0 >= $count) {
@@ -49,6 +63,7 @@ function tag_search($queryarray, $andor, $limit, $offset, $userid)
         }
     }
     if ($sortby) {
+        /** @var array $sbArray */
         $sbArray = explode(' ', $sortby);
         if (0 < count($sbArray)) {
             $criteria->setSort($sbArray[0]);

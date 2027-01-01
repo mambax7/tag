@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace XoopsModules\Tag;
+namespace XoopsModules\Tag\Form;
 
 /*
  You may not change or alter any portion of this comment or credits
@@ -15,11 +15,18 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
+
+use Xoops\Helpers\Utility\HtmlBuilder;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
+
 \xoops_load('xoopsformtext');
 
 /**
@@ -37,7 +44,7 @@ class FormTag extends \XoopsFormText
      */
     public function __construct($name, int $size, $maxlength, $value = '', $catid = 0)
     {
-        $helper = \XoopsModules\Tag\Helper::getInstance();
+        $helper = Helper::getInstance();
         require_once $helper->path('include/vars.php');
         $helper->loadLanguage('main');
 
@@ -47,7 +54,7 @@ class FormTag extends \XoopsFormText
             $tagHandler = $helper->getHandler('Tag');
             $tags       = $tagHandler->getByItem($value, $modid, $catid);
             if ($tags) {
-                $value = \htmlspecialchars(\implode(', ', $tags), \ENT_QUOTES | \ENT_HTML5);
+                $value = HtmlBuilder::escape(\implode(', ', $tags));
             } else {
                 $value = '';
             }
@@ -61,11 +68,11 @@ class FormTag extends \XoopsFormText
      *
      * @return string HTML
      */
-    public function render(): string
+    final public function render(): string
     {
-        $delimiters = Utility::tag_get_delimiter();
+        $delimiters = Utility::getDelimiter();
         foreach (\array_keys($delimiters) as $key) {
-            $delimiters[$key] = "<em style='font-weight: bold; color: #ff0000; font-style: normal;'>" . \htmlspecialchars($delimiters[$key], \ENT_QUOTES | \ENT_HTML5) . '</em>';
+            $delimiters[$key] = "<em style='font-weight: bold; color: #ff0000; font-style: normal;'>" . HtmlBuilder::escape((string) $delimiters[$key]) . '</em>';
         }
         $class  = (false !== $this->getClass()) ? "class='" . $this->getClass() . "' " : '';
         $render = "<input type='text' name='" . $this->getName() . "' id='" . $this->getName() . "' size='" . $this->getSize() . "' maxlength='" . $this->getMaxlength() . "' value='" . $this->getValue() . "' " . $class . $this->getExtra() . '>' . \_MD_TAG_TAG_DELIMITER . ': [' . \implode(
@@ -78,3 +85,4 @@ class FormTag extends \XoopsFormText
 }
 
 \class_alias(FormTag::class, 'TagFormTag');
+\class_alias(FormTag::class, 'XoopsModules\Tag\FormTag');

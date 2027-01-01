@@ -12,18 +12,19 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Mage
  * @author          Mamba
  * @since           2.31
  */
-require_once __DIR__ . '/admin_header.php';
-xoops_cp_header();
 
-/** @var \Xmf\Module\Admin $adminObject */
-$adminObject->displayNavigation(basename(__FILE__));
-$adminObject::setPaypal('xoopsfoundation@gmail.com');
-$adminObject->displayAbout(false);
+use Xmf\Module\Admin;
+/** @var Admin $adminObject */
 
-require_once __DIR__ . '/admin_footer.php';
+require __DIR__ . '/admin_header.php';
+
+$moduleWorkspace->header();
+$moduleWorkspace->navigation($adminObject, 'about.php');
+echo \Xoops\ModuleTools\Admin\Workspace::moduleAbout($helper->getModule());
+$moduleWorkspace->footer();

@@ -5,7 +5,7 @@ namespace XoopsModules\Tag;
 /**
  * Class Utility
  */
-class Utility extends Common\SysUtility
+class Utility extends \Xoops\ModuleTools\Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
     /**
@@ -13,7 +13,7 @@ class Utility extends Common\SysUtility
      *
      * @return array|mixed|null
      */
-    public static function tag_load_config()
+    public static function loadConfig()
     {
         static $moduleConfig;
 
@@ -30,7 +30,7 @@ class Utility extends Common\SysUtility
                 $configHandler = \xoops_getHandler('config');
 
                 $criteria = new \Criteria('conf_modid', $mid);
-                $configs  = $configHandler->getConfigs($criteria);
+                $configs = $configHandler->getConfigs($criteria);
                 /** @var \XoopsConfigItem $obj */
                 foreach ($configs as $obj) {
                     $moduleConfig[$obj->getVar('conf_name')] = $obj->getConfValueForOutput();
@@ -51,14 +51,14 @@ class Utility extends Common\SysUtility
      *
      * return void
      */
-    public static function tag_define_url_delimiter(): void
+    public static function defineUrlDelimiter(): void
     {
         if (\defined('URL_DELIMITER')) {
             if (!\in_array(URL_DELIMITER, ['?', '/'], true)) {
                 exit('Security Violation');
             }
         } else {
-            $moduleConfig = self::tag_load_config();
+            $moduleConfig = self::loadConfig();
             if (empty($moduleConfig['do_urw'])) {
                 \define('URL_DELIMITER', '?');
             } else {
@@ -72,7 +72,7 @@ class Utility extends Common\SysUtility
      *
      * @return array|mixed
      */
-    public static function tag_get_delimiter()
+    public static function getDelimiter()
     {
         \XoopsModules\Tag\Helper::getInstance()->loadLanguage('config');
         //xoops_loadLanguage('config', 'tag');
@@ -81,9 +81,9 @@ class Utility extends Common\SysUtility
         if (!empty($GLOBALS['tag_delimiter'])) {
             $retVal = $GLOBALS['tag_delimiter'];
         } else {
-            $moduleConfig = self::tag_load_config();
-            if (!empty($GLOBALS['moduleConfig']['tag_delimiter'])) {
-                $retVal = $GLOBALS['moduleConfig']['tag_delimiter'];
+            $moduleConfig = self::loadConfig();
+            if (!empty($moduleConfig['tag_delimiter'])) {
+                $retVal = $moduleConfig['tag_delimiter'];
             }
         }
 
@@ -94,8 +94,8 @@ class Utility extends Common\SysUtility
      * Function to parse arguments for a page according to $_SERVER['REQUEST_URI']
      *
      *
-     * @param mixed $args        array of indexed variables: name and value pass-by-reference
-     * @param mixed $args_string array of string variable values pass-by-reference
+     * @param array|null $args        array of indexed variables: name and value pass-by-reference
+     * @param array|null $args_string array of string variable values pass-by-reference
      * @return bool true on args parsed
      */
 
@@ -103,7 +103,7 @@ class Utility extends Common\SysUtility
      * - "/" in a string
      * - "&" in a string
      */
-    public static function tag_parse_args(&$args, &$args_string): bool
+    public static function parseArgs(?array &$args = null, ?array &$args_string = null): bool
     {
         $args_abb    = [
             'c' => 'catid',
@@ -111,25 +111,51 @@ class Utility extends Common\SysUtility
             's' => 'start',
             't' => 'tag',
         ];
-        $args        = [];
-        $args_string = [];
-        if (\preg_match('/[^\?]*\.php[\/|\?]([^\?]*)/i', $_SERVER['REQUEST_URI'], $matches)) {
+        $args        ??= [];
+        $args_string ??= [];
+        $requestUri  = $_SERVER['REQUEST_URI'] ?? '';
+        if (\preg_match('/[^\?]*\.php[\/|\?]([^\?]*)/i', $requestUri, $matches)) {
             $vars = \preg_split('/[\/|&]/', $matches[1]);
             $vars = \array_map('\trim', $vars);
             foreach ($vars as $var) {
                 if (\is_numeric($var)) {
                     $args_string[] = $var;
                 } elseif (false !== mb_strpos($var, '=')) {
-                    \parse_str($var, $args);
-                } elseif (\is_numeric(mb_substr($var, 1))) {
-                    $args[$args_abb[mb_strtolower($var[0])]] = (int)mb_substr($var, 1);
-                } else {
+                    $parsed = [];
+                    \parse_str($var, $parsed);
+                    $args = \array_merge($args, $parsed);
+                } elseif ('' !== $var && \is_numeric(mb_substr($var, 1))) {
+                    $prefix = mb_strtolower($var[0]);
+                    if (isset($args_abb[$prefix])) {
+                        $args[$args_abb[$prefix]] = (int)mb_substr($var, 1);
+                    }
+                } elseif ('' !== $var) {
                     $args_string[] = \urldecode($var);
                 }
             }
         }
 
         return !((0 == \count($args) + \count($args_string)));
+    }
+
+
+    /**
+     * Function to parse tags(keywords) upon defined delimiters
+     *
+     * @param string $text_tag text to be parsed
+     *
+     * @return array containing parsed tags
+     * @deprecated
+     */
+    public static function tag_parse_tag(string $text_tag): array{
+
+        $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
+        \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
+        $GLOBALS['xoopsLogger']->addDeprecated(
+            'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::parseTag() method instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
+        );
+
+        return self::parseTag($text_tag);
     }
 
     /**
@@ -139,11 +165,11 @@ class Utility extends Common\SysUtility
      *
      * @return array containing parsed tags
      */
-    public static function tag_parse_tag(string $text_tag): array
+    public static function parseTag(string $text_tag): array
     {
         $tags = [];
         if (!empty($text_tag)) {
-            $delimiters = self::tag_get_delimiter();
+            $delimiters = self::getDelimiter();
             $tags_raw   = \explode(',', \str_replace($delimiters, ',', $text_tag));
             $tags       = \array_filter(\array_map('\trim', $tags_raw)); // removes all array elements === false
         }

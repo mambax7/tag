@@ -15,8 +15,8 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           2.34
  */
@@ -26,6 +26,12 @@ namespace XoopsModules\Tag;
  */
 class Stats extends \XoopsObject
 {
+    private int $ts_id;
+    private int $tag_id;
+    private int $tag_modid;
+    private int $tag_catid;
+    private int $tag_count;
+
     /**
      * Constructor
      */

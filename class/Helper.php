@@ -13,8 +13,8 @@ namespace XoopsModules\Tag;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
@@ -23,18 +23,25 @@ namespace XoopsModules\Tag;
  */
 class Helper extends \Xmf\Module\Helper
 {
-    public $debug;
-
+    /**
+     * @var bool
+     */
+    public $debug = false;
     /**
      * @param bool $debug
      */
     public function __construct($debug = false)
     {
-        $this->debug   = $debug;
+        $this->debug = $debug;
         $moduleDirName = \basename(\dirname(__DIR__));
         parent::__construct($moduleDirName);
     }
 
+    /**
+     * @param bool $debug
+     *
+     * @return static
+     */
     public static function getInstance(bool $debug = false): self
     {
         static $instance;
@@ -45,7 +52,10 @@ class Helper extends \Xmf\Module\Helper
         return $instance;
     }
 
-    public function getDirname(): string
+    /**
+     * @return string
+     */
+    final public function getDirname(): string
     {
         return $this->dirname;
     }
@@ -55,7 +65,7 @@ class Helper extends \Xmf\Module\Helper
      *
      * @param string $name name of handler to load
      */
-    public function getHandler($name): \XoopsPersistableObjectHandler
+    final public function getHandler($name): \XoopsPersistableObjectHandler
     {
         $class = __NAMESPACE__ . '\\' . \ucfirst($name) . 'Handler';
         if (!\class_exists($class)) {

@@ -12,8 +12,8 @@
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
  */
@@ -32,9 +32,29 @@ use XoopsModules\Tag\{
 /** @var Admin $adminObject */
 
 require_once __DIR__ . '/admin_header.php';
+
+require_once dirname(__DIR__) . '/include/moduletools_pack_runtime.php';
+$dependencyError = tag_pack_runtime_error();
+if ($dependencyError !== '') {
+    $moduleWorkspace->header();
+    echo '<div class="alert alert-warning" role="status">'
+        . htmlspecialchars($dependencyError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '</div>';
+    $moduleWorkspace->footer();
+    return;
+}
+
+
+$configuredUploadFolders = new \Xoops\ModuleTools\Common\ConfiguredUploadFolders(dirname(__DIR__));
+$configuredUploadFolders->handle();
+
+if (\Xoops\ModuleTools\Common\SampleDataAdmin::handleDashboardAction($helper)) {
+    return;
+}
+
 require_once $helper->path('include/vars.php');
 
-xoops_cp_header();
+$moduleWorkspace->header();
 
 $adminObject = Admin::getInstance();
 
@@ -50,7 +70,7 @@ $sql           .= ' GROUP BY tag_modid';
 $counts_module = [];
 
 $result = $GLOBALS['xoopsDB']->query($sql);
-if ($result instanceof \mysqli_result) {
+if ($GLOBALS['xoopsDB']->isResultSet($result)) {
     while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
         $counts_module[$myrow['tag_modid']] = [
             'count_item' => $myrow['count_item'],
@@ -60,10 +80,16 @@ if ($result instanceof \mysqli_result) {
     if (!empty($counts_module)) {
         /** @var \XoopsModuleHandler $moduleHandler */
         $moduleHandler = xoops_getHandler('module');
-        $module_list   = $moduleHandler->getList(new \Criteria('mid', '(' . implode(', ', array_keys($counts_module)) . ')', 'IN'));
+        $module_list   = $moduleHandler->getList(new \Criteria('mid', array_keys($counts_module), 'IN'));
     }
 } else {
     \trigger_error($GLOBALS['xoopsDB']->error());
+}
+
+if ($moduleWorkspace->modern()) {
+    $moduleWorkspace->home([], [_MI_TAG_WORKSPACE_TAGS => (int) $count_tag, _MI_TAG_WORKSPACE_TAGGED_ITEMS => (int) $count_item, _MI_TAG_WORKSPACE_USING_TAGS => count($counts_module)], null, $configuredUploadFolders->render());
+    $moduleWorkspace->footer();
+    return;
 }
 
 $adminObject->addInfoBox(_AM_TAG_STATS);
@@ -72,7 +98,8 @@ $adminObject->addInfoBoxLine(sprintf('<infolabel>' . _AM_TAG_COUNT_ITEM . '</inf
 $adminObject->addInfoBoxLine('<infolabel>' . _AM_TAG_COUNT_MODULE . '</infolabel>' . '<infotext>' . _AM_TAG_COUNT_MODULE_TITLE . '</infotext>');
 
 foreach ($counts_module as $module => $count) {
-    $moduleStat = "<infolabel>{$module_list[$module]}:</infolabel>\n" . "<infotext>{$count['count_tag']} / {$count['count_item']}\n" . "  [<a href='" . $helper->url("admin/admin.tag.php?modid={$module}") . "'>" . _AM_TAG_EDIT . "</a>]\n" . "  [<a href='" . $helper->url(
+    $moduleLabel = $module_list[$module] ?? _AM_TAG_GLOBAL;
+    $moduleStat = "<infolabel>{$moduleLabel}:</infolabel>\n" . "<infotext>{$count['count_tag']} / {$count['count_item']}\n" . "  [<a href='" . $helper->url("admin/admin.tag.php?modid={$module}") . "'>" . _AM_TAG_EDIT . "</a>]\n" . "  [<a href='" . $helper->url(
             "admin/syn.tag.php?modid={$module}"
         ) . "'>" . _AM_TAG_SYNCHRONIZATION . "</a>]\n" . "</infotext> \n";
     $adminObject->addInfoBoxLine($moduleStat);
@@ -83,9 +110,11 @@ if (empty($counts_module)) {  // there aren't any so just display "none"
     $adminObject->addInfoBoxLine(sprintf($moduleStat, _NONE));
 }
 
-$adminObject->displayNavigation(basename(__FILE__));
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
+echo \Xoops\ModuleTools\Common\TestdataButtons::renderHtml($helper);
 $adminObject->displayIndex();
 
 echo Utility::getServerStats();
 
+echo $configuredUploadFolders->render();
 require_once __DIR__ . '/admin_footer.php';

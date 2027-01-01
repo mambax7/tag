@@ -12,15 +12,13 @@
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
  */
 
-use XoopsModules\Tag\{
-    Tagbar
-};
+use XoopsModules\Tag\Tagbar;
 
 (defined('XOOPS_ROOT_PATH') && ($GLOBALS['xoopsModule'] instanceof \XoopsModule)) || exit('Restricted access');
 
@@ -33,9 +31,9 @@ use XoopsModules\Tag\{
 function tagBar($tags, int $catid = 0, int $modid = 0): array
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function  is deprecated since Tag 2.3.5, please use 'Tag\Tagbar' class instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function  is deprecated since Tag 2.3.5, please use 'Tag\Tagbar' class instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
     $tagbar = new Tagbar();

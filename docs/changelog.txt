@@ -1,3 +1,16 @@
+<h5>3.0.0 RC1          [2026-12-16]</h5>  Requires: XOOPS 2.7.5+, PHP 8.2+ (verified on PHP 8.2.36 & 8.6.0), bundled Xoops\ModuleTools & Xoops\Helpers
+<hr>
+- migrated from local class/Common to bundled Xoops\ModuleTools and Xoops\Helpers (Pagination, HtmlBuilder, Url::onSiteTarget, Data::toQueryString)
+- ensured PHP 8.2 to 8.6 compatibility, including TagHandler count row destructuring and array/type safety
+- standardized request input on Xmf\Request and tightened CSRF/permission checks across public and admin endpoints
+- preserved modid filter across list pagination, More link, and view item pagination
+- updated templates to SmartyExtensions plugins (render_pagination, render_alert) with logical RTL CSS and added Arabic language files
+
+<h5>2.35.0 RC 2          [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.27,  PHP 8.1.2
+<hr>
+- temp fix for strict typing (mamba)
+- various cosmetics (mamba)
+
 <h5>2.35.0 RC 1          [2021-12-21]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26,  PHP 8.1.0
 <hr>
 - minimum PHP version: 7.4 (mamba)
@@ -14,7 +27,7 @@
 - refactor tagBar() function into a class (mamba)
 - various cosmetics (mamba)
 - trigger_error() (mamba)
-- fixed update_stats(): replaced ADD with AND in $criteria->add(new \Criteria('tag_modid', $modid), 'ADD'); (mamba)
+- fixed updateStats(): replaced ADD with AND in $criteria->add(new \Criteria('tag_modid', $modid), 'ADD'); (mamba)
 - reversed missing tag_modid in getByLimit() (mamba)
 - updated sample.php (mamba)
 - reversed some changes in blocks.php (mamba)

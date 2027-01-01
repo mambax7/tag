@@ -13,15 +13,17 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.0.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @version         $Id: article.php 2292 2008-10-12 04:53:18Z phppp $
  */
 
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
 if (!defined('XOOPS_ROOT_PATH')) {
     exit();
@@ -59,7 +61,7 @@ function smartsection_tag_iteminfo(array &$items): bool
     /** @var \XoopsModules\Smartsection\ItemHandler $itemHandler */
     $itemHandler = \XoopsModules\Smartsection\Helper::getInstance()->getHandler('Item');
 
-    $items_obj = $itemHandler->getObjects(new Criteria('itemid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj = $itemHandler->getObjects(new Criteria('itemid', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -69,7 +71,7 @@ function smartsection_tag_iteminfo(array &$items): bool
                 'uid'     => $item_obj->getVar('uid'),
                 'link'    => "item.php?itemid={$item_id}",
                 'time'    => $item_obj->getVar('datesub'),
-                'tags'    => Utility::tag_parse_tag($item_obj->getVar('topic_tags', 'n')),
+                'tags'    => Utility::parseTag($item_obj->getVar('topic_tags', 'n')),
                 'content' => '',
             ];
         }
@@ -112,7 +114,7 @@ function article_tag_synchronization(int $mid): void
                . '            OR aa.art_time_publish < 1'
                . '        )';
     endif;
-    if (!$result = $linkHandler->db->queryF($sql)) {
+    if (!$result = $linkHandler->db->exec($sql)) {
         //xoops_error($linkHandler->db->error());
     }
 }

@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace XoopsModules\Tag;
+namespace XoopsModules\Tag\Form;
 
 /*
  You may not change or alter any portion of this comment or credits
@@ -15,12 +15,14 @@ namespace XoopsModules\Tag;
 /**
  * Tag form element for form input
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
  * @license         {@link https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU GPL 2}
- * @author          Kazumi Ono (AKA onokazu) https://www.myweb.ne.jp/, https://jp.xoops.org/
+ * @author          Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, http://jp.xoops.org/
  * @author          ZySpec <zyspec@yahoo.com>
  * @since           2.33
  */
+
+\xoops_load('XoopsFormLoader');
 
 /**
  * A simple HTML5 type validated input field
@@ -30,28 +32,32 @@ class FormValidatedInput extends \XoopsFormText
     /**
      * Initial type
      *
-     * @var string
      */
-    private $_type;
+    private ?string $type = null;
     /**
      * Valid HTML Type array
      *
-     * @var array
+     * @readonly
      */
-    private $_htmlTypes;
+    private array $htmlTypes;
 
     /**
      * Constructor
      *
-     * @param string $caption   Caption
-     * @param string $name      "name" attribute
-     * @param int    $size      Size
-     * @param int    $maxlength Maximum length of text
-     * @param string $value     Initial text
+     * @param string      $caption   Caption
+     * @param string      $name      "name" attribute
+     * @param int         $size      Size
+     * @param int         $maxlength Maximum length of text
+     * @param string      $value     Initial text
+     * @param string|null $type      "type" attribute
      */
-    public function __construct($caption, $name, $size, $maxlength, $value = '', string $type = 'text')
+    public function __construct(string $caption, string $name, int $size, int $maxlength, string $value = '', ?string $type = null)
     {
-        $this->_htmlTypes = [
+        parent::__construct($caption, $name, $size, $maxlength, $value);
+
+        $type ??= 'text';
+
+        $this->htmlTypes = [
             'color',
             'date',
             'datetime',
@@ -67,11 +73,11 @@ class FormValidatedInput extends \XoopsFormText
             'url',
             'week',
         ];
-        $this->setCaption($caption);
-        $this->setName($name);
-        $this->_size      = (int)$size;
-        $this->_maxlength = (int)$maxlength;
-        $this->setValue($value);
+//        $this->setCaption($caption);
+//        $this->setName($name);
+//        $this->_size      = (int)$size;
+//        $this->_maxlength = (int)$maxlength;
+//        $this->setValue($value);
         $this->setType($type);
     }
 
@@ -80,9 +86,9 @@ class FormValidatedInput extends \XoopsFormText
      *
      * @return string containing type
      */
-    public function getType(): string
+    final public function getType(): string
     {
-        return $this->_type;
+        return $this->type;
     }
 
     /**
@@ -90,22 +96,23 @@ class FormValidatedInput extends \XoopsFormText
      *
      * @return array containing HTML type(s) supported
      */
-    public function getHtmlTypes(): array
+    final public function getHtmlTypes(): array
     {
-        return $this->_htmlTypes;
+        return $this->htmlTypes;
     }
 
     /**
      * Set initial text value
      *
-     * @param string|array $value is string, set value; value is array then keys are ('type', 'min', 'max')
+     * @param string|array $value if it's string, set value; if value is array then keys are ('type', 'min', 'max')
+     * @return void
      */
-    public function setType($value = ''): void
+    final public function setType($value = ''): void
     {
         if ('' !== $value) {
             if (\is_array($value)) {
-                $value       = isset($value['type']) ? \mb_strtolower($value['type']) : 'text';
-                $this->_type = \in_array($value, $this->_htmlTypes, true) ? $value : 'text';
+                $value       = isset($value['type']) ? \mb_strtolower((string) $value['type']) : 'text';
+                $this->type = \in_array($value, $this->htmlTypes, true) ? $value : 'text';
                 if (\in_array(
                     $value['type'],
                     [
@@ -124,10 +131,10 @@ class FormValidatedInput extends \XoopsFormText
                 }
             } else {
                 $value       = isset($value) ? \mb_strtolower($value) : 'text';
-                $this->_type = \in_array($value, $this->_htmlTypes, true) ? $value : 'text';
+                $this->type = \in_array($value, $this->htmlTypes, true) ? $value : 'text';
             }
         } else {
-            $this->_type = 'text';
+            $this->type = 'text';
         }
     }
 
@@ -136,11 +143,11 @@ class FormValidatedInput extends \XoopsFormText
      *
      * @return string HTML <input>
      */
-    public function render(): string
+    final public function render(): string
     {
         $myClasses = $this->getClass();
         $classes   = $myClasses ? " class='{$myClasses}'" : '';
 
-        return "<input type='" . $this->_type . "' name='" . $this->getName() . "' title='" . $this->getTitle() . "' id='" . $this->getName() . "' size='" . $this->getSize() . "' maxlength='" . $this->getMaxlength() . "' value='" . $this->getValue() . "'" . $classes . $this->getExtra() . '>';
+        return "<input type='" . $this->type . "' name='" . $this->getName() . "' title='" . $this->getTitle() . "' id='" . $this->getName() . "' size='" . $this->getSize() . "' maxlength='" . $this->getMaxlength() . "' value='" . $this->getValue() . "'" . $classes . $this->getExtra() . '>';
     }
 }

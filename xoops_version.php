@@ -12,12 +12,14 @@
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @since          1.00
  */
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 require_once __DIR__ . '/preloads/autoloader.php';
 
@@ -25,9 +27,9 @@ $moduleDirName = basename(__DIR__);
 
 // ------------------- Information ------------------- /
 $modversion = [
-    'version'             => '2.35.0',
-    'module_status'       => 'RC-1',
-    'release_date'        => '2021/12/21',
+    'version'             => '3.0.0',
+    'module_status'       => 'RC1',
+    'release_date'        => '2026/12/16',
     'name'                => _MI_TAG_NAME,
     'description'         => _MI_TAG_DESC,
     'official'            => 0,    //1 indicates official XOOPS module supported by XOOPS Dev Team, 0 means 3rd party supported
@@ -39,11 +41,12 @@ $modversion = [
     'license_url'         => 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html',
     'help'                => 'page=help',
     'helpsection'         => [
-        ['name' => _MI_TAG_HELP_OVERVIEW, 'link' => 'page=help'],
+        ['name' => _MI_TAG_WORKSPACE_OVERVIEW, 'link' => 'page=help'],
+        ['name' => _MI_TAG_WORKSPACE_TIPS, 'link' => 'page=tips'],
+        ['name' => _MI_TAG_WORKSPACE_DISCLAIMER, 'link' => 'page=disclaimer'],
+        ['name' => _MI_TAG_WORKSPACE_LICENSE, 'link' => 'page=license'],
+        ['name' => _MI_TAG_WORKSPACE_SUPPORT, 'link' => 'page=support'],
         ['name' => _MI_TAG_HELP_PLUGIN_DEV, 'link' => 'page=plugin_dev'],
-        ['name' => _MI_TAG_LICENSE, 'link' => 'page=license'],
-        ['name' => _MI_TAG_DISCLAIMER, 'link' => 'page=disclaimer'],
-        ['name' => _MI_TAG_SUPPORT, 'link' => 'page=support'],
         ['name' => _MI_TAG_HELP_ISSUES, 'link' => 'page=issues'],
     ],
     // ------------------- Folders & Files -------------------
@@ -55,19 +58,20 @@ $modversion = [
     // images
     'image'               => 'assets/images/logoModule.png',
     'dirname'             => $moduleDirName,
+    'icon'             => 'fa-solid fa-tags',
     // Local path icons
     'modicons16'          => 'assets/images/icons/16',
     'modicons32'          => 'assets/images/icons/32',
     //About
     'demo_site_url'       => 'https://xoops.org',
     'demo_site_name'      => 'XOOPS Demo Site',
-    'support_url'         => 'https://xoops.org/modules/newbb/viewforum.php?forum=28/',
+    'support_url'         => 'https://xoops.org/modules/newbb/viewforum.php?forum=28',
     'support_name'        => 'Support Forum',
     'module_website_url'  => 'www.xoops.org',
     'module_website_name' => 'XOOPS Project',
     // ------------------- Min Requirements -------------
-    'min_php'             => '7.4',
-    'min_xoops'           => '2.5.10',
+    'min_php'             => '8.2',
+    'min_xoops'           => '2.7.5',
     'min_admin'           => '1.2',
     'min_db'              => ['mysql' => '5.5'],
     // ------------------- Admin Menu -------------------
@@ -81,6 +85,7 @@ $modversion = [
         [
             'name' => _MI_TAG_VIEW_SEARCH,
             'url'  => 'index.php',
+            'icon' => 'fa-solid fa-magnifying-glass',
         ],
     ],
 
@@ -122,7 +127,7 @@ $modversion['use_smarty'] = 1;
 
 // ------------------- Templates ------------------- //
 $modversion['templates'] = [
-    ['file' => 'tag_index.tpl', 'description' => '_MI_TAG_INDEX_TPL_DESC'],
+    ['file' => 'tag_index.tpl', 'description' => _MI_TAG_INDEX_TPL_DESC],
     ['file' => 'tag_list.tpl', 'description' => _MI_TAG_INDEX_TPL_LIST_DESC],
     ['file' => 'tag_view.tpl', 'description' => _MI_TAG_INDEX_TPL_VIEW_DESC],
     ['file' => 'tag_bar.tpl', 'description' => _MI_TAG_INDEX_TPL_BAR_DESC],
@@ -199,7 +204,7 @@ $modversion['config'] = [
         'description' => '_MI_TAG_DOURLREWRITE_DESC',
         'formtype'    => 'yesno',
         'valuetype'   => 'int',
-        'default'     => in_array(PHP_SAPI, ['apache', 'apache2handler'], true),
+        'default'     => 0,
     ],
 
     [
@@ -228,4 +233,20 @@ $modversion['config'] = [
         'valuetype'   => 'int',
         'default'     => 10,
     ],
+];
+
+$modversion['testdata_sets'] = true;
+$modversion['testdata_uploads'] = [];
+$modversion['module_github_repository'] = 'XoopsModules25x/tag';
+
+if (class_exists(\Xoops\ModuleTools\Admin\Workspace::class)) {
+    \Xoops\ModuleTools\Admin\Workspace::register($modversion, 'admin/workspace-tools.php');
+}
+$modversion['config'][] = [
+    'name'        => 'displaySampleButton',
+    'title'       => '_AM_MODULETOOLS_ADMIN_SAMPLE_DATA',
+    'description' => '',
+    'formtype'    => 'yesno',
+    'valuetype'   => 'int',
+    'default'     => 1,
 ];

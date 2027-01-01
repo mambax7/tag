@@ -12,26 +12,31 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
-use XoopsModules\Tag;
-use XoopsModules\Tag\Constants;
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+use Xoops\Helpers\Utility\HtmlBuilder;
+use XoopsModules\Tag\{
+    Constants,
+    Helper,
+    TagHandler,
+    Utility
+};
+/** @var Helper $helper */
+
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 if (!xoops_isActiveModule('tag')) {
     return false;
 }
 
 require_once $GLOBALS['xoops']->path('/modules/tag/include/vars.php');
-
-
 
 $helper = Helper::getInstance();
 
@@ -85,12 +90,12 @@ require_once $helper->path('include/vars.php');
  *                          $options[1] - time duration, in days, 0 for all the time
  *                          $options[2] - max font size (px or %)
  *                          $options[3] - min font size (px or %)
- * @return array|bool
+ * @return array
  */
 function tag_block_cloud_show(array $options, string $dirname = '', int $catid = 0)
 {
     if (!xoops_isActiveModule('tag')) {
-        return false;
+        return [];
     }
 
     $helper = Helper::getInstance();
@@ -107,14 +112,14 @@ function tag_block_cloud_show(array $options, string $dirname = '', int $catid =
         /** @var \XoopsModuleHandler $moduleHandler */
         $moduleHandler = xoops_getHandler('module');
         $module        = $moduleHandler->getByDirname($dirname);
-        $modid         = $module->getVar('mid');
+        $modid         = ($module instanceof \XoopsModule) ? (int) $module->getVar('mid') : 0;
     }
 
     $block = [];
 
-    /** @var \XoopsModules\Tag\TagHandler $tagHandler */
+    /** @var TagHandler $tagHandler */
     $tagHandler = $helper->getHandler('Tag');
-    Utility::tag_define_url_delimiter();
+    Utility::defineUrlDelimiter();
 
     $criteria = new \CriteriaCompo();
     $criteria->setSort('count');
@@ -158,7 +163,7 @@ function tag_block_cloud_show(array $options, string $dirname = '', int $catid =
     //            'font'  => $count_interval ? floor(($tag['count'] - $count_min) * $font_ratio + $font_min) : 100,
     //            'level' => empty($count_max) ? 0 : floor(($tag['count'] - $count_min) * $level_limit / $count_max),
     //            'term'  => urlencode($tag['term']),
-    //            'title' => htmlspecialchars($tag['term'], ENT_QUOTES | ENT_HTML5),
+    //            'title' => HtmlBuilder::escape((string) $tag['term']),
     //            'count' => $tag['count'],
     //        ];
     //    }
@@ -178,6 +183,11 @@ function tag_block_cloud_show(array $options, string $dirname = '', int $catid =
     return $block;
 }
 
+/**
+ * @param array $options
+ *
+ * @return string
+ */
 function tag_block_cloud_edit(array $options): string
 {
     $form = _MB_TAG_ITEMS . ":&nbsp;&nbsp;<input type='number' name='options[0]' value='{$options[0]}' min='0' ><br>\n";
@@ -235,12 +245,12 @@ function tag_block_cloud_edit(array $options): string
  *                          $options[0] - number of tags to display
  *                          $options[1] - time duration, in days, 0 for all the time
  *                          $options[2] - sort: a - alphabet; c - count; t - time
- * @return array|bool
+ * @return array
  */
-function tag_block_top_show(array $options, string $dirname = '', int $catid = 0)
+function tag_block_top_show(array $options, string $dirname = '', int $catid = 0): array
 {
     if (!xoops_isActiveModule('tag')) {
-        return false;
+        return [];
     }
 
     if (empty($dirname)) {
@@ -259,9 +269,9 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 
     $block = [];
 
-    /** @var Tag\TagHandler $tagHandler */
+    /** @var TagHandler $tagHandler */
     $tagHandler = Helper::getInstance()->getHandler('Tag');
-    Utility::tag_define_url_delimiter();
+    Utility::defineUrlDelimiter();
 
     $sort     = 'count';
     $order    = 'DESC';
@@ -283,7 +293,7 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
             $criteria->add(new \Criteria('l.tag_catid', (string)$catid));
         }
     }
-    if (!$tags_array = $tagHandler->getByLimit((int)$options[0], Constants::BEGINNING, $criteria, null, false)) {
+    if (!$tags_array = $tagHandler->getByLimit((int)$options[0], Constants::BEGINNING, $criteria, null, false, false)) {
         return $block;
     }
 
@@ -291,6 +301,7 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 
     $count_max = 0;
     $count_min = 0;
+    $tags_sort = [];
     //    $tag_count_array = array_column($tags_array, 'count'); // get the count values
     //    $tag_count_array = array_map('\intval', $tag_count_array); // make sure they're all integers
     //    $count_max       = max($tag_count_array); // get the max value in array
@@ -305,23 +316,25 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
         //@todo test removal of the following as $count_min can never be less than 0, which is set above
         $count_min = min(0, $count_min, $tag['count']); //set counter to the minimum for tag count
         if (('a' === $options[2]) || ('alphabet' === $options[2])) {
-            $tags_sort[] = \mb_strtolower($tag['term']);
+            $tags_sort[] = \mb_strtolower((string) $tag['term']);
         }
     }
 
     $count_interval = $count_max - $count_min;
+    $sort_order = SORT_ASC;
 
     if (!empty($tags_sort)) {
-        array_multisort($tags_sort, SORT_ASC, $tags_array);
+        array_multisort($tags_sort, $sort_order, $tags_array);
     }
 
     $tags_data_array = [];
     foreach ($tags_array as $tag) {
+        $rawTerm           = html_entity_decode((string) $tag['term'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $tags_data_array[] = [
             'id'    => $tag['id'],
-            'term'  => $tag['term'],
+            'term'  => urlencode($rawTerm),
+            'title' => HtmlBuilder::escapeOnce((string) $tag['term']),
             'count' => $tag['count'],
-            //"level" => ($tags_array[$key]["count"] - $count_min) * $font_ratio + $font_min,
         ];
     }
     unset($tags_array, $tags_sort);
@@ -334,7 +347,7 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 //GROUP BY o.tag_id
 //ORDER BY count_tag DESC' . ' LIMIT ' . $options[0];
 //    $result = $GLOBALS['xoopsDB']->query($sql);
-//    if ($result instanceof \mysqli_result) {
+//    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
 //        $tags_array2     = [];
 //        $tags_data_array2 = [];
 //        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
@@ -367,12 +380,13 @@ function tag_block_top_show(array $options, string $dirname = '', int $catid = 0
 }
 
 /**
- * @return string|false
+ * @param array $options
+ * @return string|null
  */
-function tag_block_top_edit(array $options)
+function tag_block_top_edit(array $options): ?string
 {
     if (!xoops_isActiveModule('tag')) {
-        return false;
+        return null;
     }
 
     $form = _MB_TAG_ITEMS . ":&nbsp;&nbsp;<input type='number' name='options[0]' value='{$options[0]}' min='0' ><br>\n";
@@ -425,10 +439,10 @@ function tag_block_top_edit(array $options)
 // * @param int         $catid   category id (only used if $dirname is set)
 // * @return array|bool
 // */
-//function tag_block_cumulus_show(array $options, string $dirname = null, int $catid = 0)
+//function tag_block_cumulus_show(array $options, ?string $dirname = null, int $catid = 0)
 //{
 //    if (!xoops_isActiveModule('tag')) {
-//        return false;
+//        return [];
 //    }
 //
 //    $helper = XoopsModules\Tag\Helper::getInstance();
@@ -446,7 +460,7 @@ function tag_block_top_edit(array $options)
 //    $block = [];
 //    /** @var XoopsModules\Tag\TagHandler $tagHandler */
 //    $tagHandler = $helper->getHandler('Tag');
-//    Utility::tag_define_url_delimiter();
+//    Utility::defineUrlDelimiter();
 //
 //    $criteria = new \CriteriaCompo();
 //    $criteria->setSort('count');
@@ -544,7 +558,7 @@ function tag_block_top_edit(array $options)
 //function tag_block_cumulus_edit(array $options)
 //{
 //    if (!xoops_isActiveModule('tag')) {
-//        return false;
+//        return [];
 //    }
 //
 //    require_once $GLOBALS['xoops']->path('/class/xoopsformloader.php');

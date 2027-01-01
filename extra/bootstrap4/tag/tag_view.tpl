@@ -21,7 +21,7 @@
 </div>
 
 <div class="mb-3">
-    <{foreach item=article from=$tag_articles}>
+    <{foreach item=article from=$tag_articles|default:null}>
         <div class="card mt-3">
             <div class="card-body">	
                 <span class="fa fa-list fa-lg"></span> <a href="<{$xoops_url}>/modules/<{$article.dirname}>/" title="<{$article.module}>"><{$article.module}></a>: 
@@ -52,7 +52,7 @@
 <{if $tag_addon|default:false}>
     <div class="tag-item-meta mt-3 text-center bg-secondary rounded p-1 mb-3">
         <{$tag_addon.title}>:<br />
-        <{foreach item=addon from=$tag_addon.addons}>
+        <{foreach item=addon from=$tag_addon.addons|default:null}>
             <span class="mx-3 text-nowrap"><span class="fa fa-external-link text-muted"></span> <{$addon}></span>
         <{/foreach}>
     </div>

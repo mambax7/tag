@@ -15,8 +15,8 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           2.34
  */
@@ -31,7 +31,7 @@ class StatsHandler extends \XoopsPersistableObjectHandler
     /**
      * StatsHandler constructor.
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'tag_stats', Stats::class, 'ts_id');
     }

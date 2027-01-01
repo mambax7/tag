@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace XoopsModules\Tag;
+namespace XoopsModules\Tag\Form;
 
 /*
  You may not change or alter any portion of this comment or credits
@@ -15,8 +15,8 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @author          susheng yang <ezskyyoung@gmail.com>
  * @since           2.33
@@ -33,7 +33,7 @@ class BlockForm extends \XoopsForm
      *
      * @return string HTML div containing element
      */
-    public function render(): string
+final public function  render(): string
     {
         //        $ele_name = $this->getName();
         $ret    = "<div>\n";

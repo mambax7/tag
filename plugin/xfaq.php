@@ -13,15 +13,22 @@
  * XOOPS tag management module
  *
  * @copyright       Gregory Mage (Aka Mage)
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Gregory Mage (Aka Mage)
  * @since           1.00
  */
 
-use XoopsModules\Xfaq\Helper;
+use XoopsModules\Tag\Helper;
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
+/**
+ * @param array $items
+ *
+ * @return bool
+ */
 function xfaq_tag_iteminfo(array &$items): bool
 {
     if (empty($items)) {
@@ -40,7 +47,7 @@ function xfaq_tag_iteminfo(array &$items): bool
     /** @var \XoopsModules\Xfaq\FaqHandler $itemHandler */
     $itemHandler = Helper::getInstance()->getHandler('Faq');
 
-    $items_obj = $itemHandler->getObjects(new \Criteria('faq_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj = $itemHandler->getObjects(new \Criteria('faq_id', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -62,6 +69,10 @@ function xfaq_tag_iteminfo(array &$items): bool
     return true;
 }
 
+/**
+ * @param int $mid
+ * @return void
+ */
 function xfaq_tag_synchronization(int $mid): void
 {
     // Optional

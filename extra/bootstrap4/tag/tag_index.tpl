@@ -12,7 +12,7 @@
 -->
 
 <div class="border pt-2 pb-3 my-4 px-2 mx-2 rounded text-center">
-    <{foreach item=tag from=$tags}>
+    <{foreach item=tag from=$tags|default:null}>
         <span class="tag-level-<{$tag.level}> mx-1 text-nowrap" style="font-size: <{$tag.font}>%;">
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/view.tag.php<{$smarty.const.URL_DELIMITER}><{$tag.term}>" title="<{$tag.title}>" rel="tag"><{$tag.title}></a>
         </span>

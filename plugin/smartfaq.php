@@ -12,18 +12,18 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
-use Xmf\Request;
 use XoopsModules\Smartfaq\FaqHandler;
-use XoopsModules\Tag\Helper;
 use XoopsModules\Tag\Utility;
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Get item fields:
@@ -56,10 +56,10 @@ function smartfaq_tag_iteminfo(array &$items): bool
         }
     }
     /** @var \XoopsDatabase $db */
-    $db          = \XoopsDatabaseFactory::getDatabase();
+    $db          = \XoopsDatabaseFactory::getDatabaseConnection();
     $itemHandler = new FaqHandler($db);
 
-    $items_obj = $itemHandler->getObjects(new \Criteria('faqid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj = $itemHandler->getObjects(new \Criteria('faqid', $items_id, 'IN'), true);
     $myts      = \MyTextSanitizer::getInstance();
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -69,8 +69,8 @@ function smartfaq_tag_iteminfo(array &$items): bool
                     'title'   => $item_obj->getVar('question'),
                     'uid'     => $item_obj->getVar('uid'),
                     'link'    => 'faq.php?faqid=' . $item_id,
-                    'time'    => strtotime($item_obj->getVar('datesub')),
-                    'tags'    => Utility::tag_parse_tag($item_obj->getVar('tags', 'n')),
+                    'time'    => strtotime((string) $item_obj->getVar('datesub')),
+                    'tags'    => Utility::parseTag($item_obj->getVar('tags', 'n')),
                     'content' => $myts->displayTarea($item_obj->answer(), 1, 1, 1, 1, 1),
                 ];
             }
@@ -88,37 +88,15 @@ function smartfaq_tag_iteminfo(array &$items): bool
 function smartfaq_tag_synchronization(int $mid): bool
 {
     /** @var \XoopsDatabase $db */
-    $db = \XoopsDatabaseFactory::getDatabase();
+    $db = \XoopsDatabaseFactory::getDatabaseConnection();
+    $linkTable = $db->prefix('tag_link');
+    $faqTable  = $db->prefix('smartfaq_faq');
+    $published = \XoopsModules\Smartfaq\Constants::SF_STATUS_PUBLISHED;
+    $newAnswer = \XoopsModules\Smartfaq\Constants::SF_STATUS_NEW_ANSWER;
 
-    $itemHandler = new FaqHandler($db);
+    $sql = "DELETE FROM {$linkTable}"
+           . " WHERE tag_modid = {$mid}"
+           . " AND tag_itemid NOT IN (SELECT faqid FROM {$faqTable} WHERE status IN ({$published}, {$newAnswer}))";
 
-    /** @var \XoopsModules\Tag\LinkHandler $itemHandler */
-    $linkHandler = Helper::getInstance()->getHandler('Link');
-
-    //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = Request::getInt('mid');
-
-    /* clear tag-item links */ /** {@internal the following statement isn't really needed any more (MySQL is really old)
- *   and some hosting companies block the $GLOBALS['xoopsDB']->getServerVersion() function for security
- *   reasons. }}
- */
-    //    if (version_compare( $GLOBALS['xoopsDB']->getServerVersion(), "4.1.0", "ge" )):
-    $sql = "DELETE FROM {$linkHandler->table}" . " WHERE tag_modid = {$mid}" . '    AND ' . '    (tag_itemid NOT IN ' . "        (SELECT DISTINCT {$itemHandler->keyName} " . "           FROM {$itemHandler->table} " . "           WHERE {$itemHandler->table}.approved > 0" . '        )' . '    )';
-    /*
-        else:
-        $sql =  "    DELETE {$linkHandler->table} FROM {$linkHandler->table}" .
-                "    LEFT JOIN {$itemHandler->table} AS aa ON {$linkHandler->table}.tag_itemid = aa.{$itemHandler->keyName} " .
-                "    WHERE " .
-                "        tag_modid = {$mid}" .
-                "        AND " .
-                "        ( aa.{$itemHandler->keyName} IS NULL" .
-                "            OR aa.approved < 1" .
-                "        )";
-        endif;
-    */
-    if (!$result = $linkHandler->db->queryF($sql)) {
-        //xoops_error($linkHandler->db->error());
-    }
-
-    return (bool)$result;
+    return false !== $db->exec($sql);
 }

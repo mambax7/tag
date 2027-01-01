@@ -12,13 +12,14 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
-use XoopsModules\Tag\Common;
+use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\ModuleTools\Common\Breadcrumb;
 use XoopsModules\Tag\Utility;
 
 require_once __DIR__ . '/header.php';
@@ -27,7 +28,8 @@ $page_title                                = sprintf(_MD_TAG_TAGLIST, $GLOBALS['
 $GLOBALS['xoopsOption']['template_main']   = 'tag_index.tpl';
 $GLOBALS['xoopsOption']['xoops_pagetitle'] = strip_tags($page_title);
 
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
+
 $GLOBALS['xoTheme']->addStylesheet('browse.php?modules/' . $moduleDirName . '/assets/css/style.css');
 
 /**
@@ -35,8 +37,8 @@ $GLOBALS['xoTheme']->addStylesheet('browse.php?modules/' . $moduleDirName . '/as
  * @var \XoopsModules\Tag\TagHandler $tagHandler
  */
 $tagHandler = $helper->getHandler('Tag');
-$tag_config = Utility::tag_load_config();
-Utility::tag_define_url_delimiter();
+$tag_config = Utility::loadConfig();
+Utility::defineUrlDelimiter();
 
 $limit = empty($tag_config['limit_tag_list']) ? 100 : $tag_config['limit_tag_list'];
 
@@ -45,7 +47,7 @@ $criteria->setSort('count');
 $criteria->order = 'DESC'; // patch for XOOPS <= 2.5.10, does not set order correctly using setOrder() method
 
 /** @todo determine if the following call should use $limit as first param to reduce # of returned tags */
-$tags_array      = $tagHandler->getByLimit($limit, 0, $criteria, null, false);
+$tags_array      = $tagHandler->getByLimit($limit, 0, $criteria, null, false, false);
 $tags_term_array = [];
 
 // set min and max tag count
@@ -70,12 +72,13 @@ foreach ($tags_array as $tag) {
     /*
      * Font-size = ((tag.count - count.min) * (font.max - font.min) / (count.max - count.min) ) * 100%
      */
+    $rawTerm = html_entity_decode((string) $tag['term'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $tags_data_array[] = [
         'id'    => $tag['id'],
         'font'  => empty($count_interval) ? 100 : floor(($tag['count'] - $count_min) * $font_ratio) + $font_min,
         'level' => empty($count_max) ? 0 : floor(($tag['count'] - $count_min) * $level_limit / $count_max),
-        'term'  => urlencode($tag['term']),
-        'title' => htmlspecialchars($tag['term'], ENT_QUOTES | ENT_HTML5),
+        'term'  => urlencode($rawTerm),
+        'title' => HtmlBuilder::escapeOnce((string) $tag['term']),
         'count' => $tag['count'],
     ];
 }
@@ -83,7 +86,7 @@ foreach ($tags_array as $tag) {
 unset($tags_array, $count_array, $term_array, $tags_term_array);
 
 // Breadcrumb
-$breadcrumb = new Common\Breadcrumb();
+$breadcrumb = new Breadcrumb();
 $breadcrumb->addLink($helper->getModule()->getVar('name'));
 
 $GLOBALS['xoopsTpl']->assign(
@@ -93,13 +96,13 @@ $GLOBALS['xoopsTpl']->assign(
         'pagenav'                => '<a href="' . $helper->url('list.tag.php') . '">' . _MORE . "</a>\n",
         'tag_page_title'         => $page_title,
         'tag_breadcrumb'         => $breadcrumb->render(),
-        // Loading module meta data, NOT THE RIGHT WAY DOING IT
+        // Loading module metadata, NOT THE RIGHT WAY DOING IT
         'xoops_pagetitle'        => $GLOBALS['xoopsOption']['xoops_pagetitle'],
         //'xoops_module_header' => $GLOBALS['xoopsOption']['xoops_module_header'],
         'xoops_meta_description' => $GLOBALS['xoopsOption']['xoops_pagetitle'],
     ]
 );
 //@todo figure out why $tags_data_array is using assign_by_ref
-$GLOBALS['xoopsTpl']->assign_by_ref('tags', $tags_data_array);
+$GLOBALS['xoopsTpl']->assign('tags', $tags_data_array);
 
 require_once __DIR__ . '/footer.php';

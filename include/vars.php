@@ -12,8 +12,8 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -29,7 +29,7 @@ use XoopsModules\Tag\Utility;
 // include customized variables
 if (($GLOBALS['xoopsModule'] instanceof \XoopsModule) && ('tag' === $GLOBALS['xoopsModule']->getVar('dirname', 'n'))
     && $GLOBALS['xoopsModule']->isactive()) {
-    $GLOBALS['xoopsModuleConfig'] = Utility::tag_load_config();
+    $GLOBALS['xoopsModuleConfig'] = Utility::loadConfig();
 }
 
 //load_object();

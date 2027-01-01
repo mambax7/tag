@@ -12,14 +12,15 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
 
 use Xmf\Module\Admin;
 use XoopsModules\Tag\Helper;
+
 
 /** @var Admin $adminObject */
 
@@ -40,3 +41,16 @@ $adminObject = Admin::getInstance();
 $helper->loadLanguage('admin');
 $helper->loadLanguage('modinfo');
 $helper->loadLanguage('main');
+
+require_once dirname(__DIR__) . '/include/moduletools_pack_runtime.php';
+if (tag_pack_runtime_error() !== '' || !class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    redirect_header(XOOPS_URL . '/admin.php', 3, 'ModuleTools 1.12.0 or later is required.');
+    exit;
+}
+$workspaceUser = $GLOBALS['xoopsUser'] ?? null;
+if (!\Xoops\ModuleTools\Admin\Workspace::canAdminister($helper->getModule(), $workspaceUser)) {
+    \Xoops\ModuleTools\Common\Output::sendResponse('text/plain', status: 403);
+    exit;
+}
+$moduleWorkspace = new \Xoops\ModuleTools\Admin\ModuleWorkspace($helper, $workspaceUser,
+    (require __DIR__ . '/workspace.php')['pages']);

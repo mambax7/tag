@@ -1,6 +1,6 @@
 <{ $xoTheme->addScript("browse.php?modules/tag/assets/js/swfobject.js") }>
 <div id="tags" class=txtcenter>
-    <{foreach item=tag from=$block.tags}>
+    <{foreach item=tag from=$block.tags|default:null}>
         <a href="<{$xoops_url}>/modules/<{$block.tag_dirname}>/view.tag.php<{$smarty.const.URL_DELIMITER}><{$tag.term}>/"
            title="<{$tag.term}>"><{$tag.title}></a>
     <{/foreach}>

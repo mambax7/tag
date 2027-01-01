@@ -2,6 +2,10 @@
 
 namespace XoopsModules\Tag;
 
+use XoopsModules\Tag\{
+    Form\FormTag
+};
+
 use PHPUnit\Framework\TestCase;
 
 class FormTagTest extends TestCase

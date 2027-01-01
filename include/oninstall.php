@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
@@ -25,29 +25,33 @@ use XoopsModules\Tag;
  */
 function xoops_module_pre_install_tag(\XoopsModule $module): bool
 {
+    require_once __DIR__ . '/moduletools_pack_runtime.php';
+    $dependencyError = tag_pack_runtime_error();
+    if ($dependencyError !== '') {
+        $module->setErrors($dependencyError);
+        return false;
+    }
+
     $moduleDirName = \basename(\dirname(__DIR__));
     $utility       = new Tag\Utility();
-    //check for minimum XOOPS version
     //check for minimum XOOPS version
     $xoopsSuccess = $utility::checkVerXoops($module);
 
     // check for minimum PHP version
     $phpSuccess = $utility::checkVerPhp($module);
 
-    $modTables = $module->getInfo('tables');
-    /** @todo replace table operations using Xmf\Tables object methods
-     * $tableObj = new \Xmf\Database\Tables;
-     * $tableObj->resetQueue();
-     * foreach ($modTables as $table) {
-     * $tableObj->dropTable($table);
-     * }
-     * return $tableObj->executeQueue();
-     */
-    foreach ($modTables as $table) {
-        $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+    if (!$xoopsSuccess || !$phpSuccess) {
+        return false;
     }
 
-    return $xoopsSuccess && $phpSuccess;
+    $modTables = $module->getInfo('tables');
+    if (is_array($modTables)) {
+        foreach ($modTables as $table) {
+            $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+        }
+    }
+
+    return true;
 }
 
 /**
@@ -58,5 +62,7 @@ function xoops_module_pre_install_tag(\XoopsModule $module): bool
  */
 function xoops_module_install_tag(\XoopsModule $module): bool
 {
+    \Xoops\ModuleTools\Module\Installer::createUploadFolders(new \Xoops\ModuleTools\Common\Configurator(\dirname(__DIR__)));
+
     return true;
 }

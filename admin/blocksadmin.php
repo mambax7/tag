@@ -10,21 +10,20 @@
  * @author          XOOPS Development Team
  * @copyright       XOOPS Project
  * @link            https://xoops.org
- * @license         GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
 use Xmf\Module\Admin;
 use Xmf\Request;
-use XoopsModules\Tag\{
-    Common\Blocksadmin,
-    Helper
-};
+use Xoops\Helpers\Service\Url;
+use Xoops\ModuleTools\Common\Blocksadmin;
+use XoopsModules\Tag\Helper;
 
 /** @var Admin $adminObject */
 /** @var Helper $helper */
 
 require __DIR__ . '/admin_header.php';
-xoops_cp_header();
+$moduleWorkspace->header();
 
 $moduleDirName      = $helper->getDirname();
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
@@ -37,13 +36,13 @@ $xoopsModule = XoopsModule::getByDirname($moduleDirName);
 
 if (!is_object($GLOBALS['xoopsUser']) || !is_object($xoopsModule)
     || !$GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
-    exit(constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR403'));
+    exit(constant('_CO_TAG_ERROR403'));
 }
 if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
     require_once XOOPS_ROOT_PATH . '/class/xoopsblock.php';
 
     $op = Request::getCmd('op', 'list');
-    if (!empty($_POST)) {
+    if ('POST' === Request::getMethod()) {
         $ok             = Request::getInt('ok', 0, 'POST');
         $confirm_submit = Request::getCmd('confirm_submit', '', 'POST');
         $submit         = Request::getString('submit', '', 'POST');
@@ -71,8 +70,8 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
     }
 
     if (\in_array($op, ['edit', 'edit_ok', 'delete', 'delete_ok', 'clone', 'clone_ok'])) {
-        $bid = Request::getInt('bid', 0);
-        $ok  = Request::getInt('ok', 0);
+        $bid = Request::getStrictInt('bid', 0);
+        $ok  = Request::getStrictInt('ok', 0);
 
         if ('clone' === $op) {
             $blocksadmin->cloneBlock($bid);
@@ -80,14 +79,18 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
 
         if ('delete' === $op) {
             if (1 === $ok) {
-                //            if (!$GLOBALS['xoopsSecurity']->check()) {
-                //                redirect_header($helper->url('admin/blocksadmin.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
-                //            }
+                if (!$GLOBALS['xoopsSecurity']->check()) {
+                    redirect_header(
+                        Url::onSiteTarget($helper->url('admin/blocksadmin.php'), $helper->url('admin/index.php')),
+                        3,
+                        implode(', ', $GLOBALS['xoopsSecurity']->getErrors())
+                    );
+                }
                 $blocksadmin->deleteBlock($bid);
             } else {
                 //            xoops_cp_header();
-                xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', constant('CO_' . $moduleDirNameUpper . '_' . 'DELETE_BLOCK_CONFIRM'), constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'), true);
-                xoops_cp_footer();
+                xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', constant('_CO_TAG_DELETE_BLOCK_CONFIRM'), constant('_CO_TAG_CONFIRM'), true);
+                $moduleWorkspace->footer();
             }
         }
 
@@ -141,7 +144,7 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
         );
     }
 } else {
-    echo constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR403');
+    echo constant('_CO_TAG_ERROR403');
 }
 
 require __DIR__ . '/admin_footer.php';

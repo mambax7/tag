@@ -1,4 +1,6 @@
 <?php declare(strict_types=1);
+
+require_once __DIR__ . '/preloads/autoloader.php';
 /*
  You may not change or alter any portion of this comment or credits
  of supporting developers from this source code or any supporting source code
@@ -12,8 +14,8 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -23,6 +25,8 @@ use XoopsModules\Tag;
 require_once \dirname(__DIR__, 2) . '/mainfile.php';
 require_once __DIR__ . '/include/vars.php';
 require_once __DIR__ . '/include/common.php';
+
+$moduleDirName      = \basename(__DIR__);
 
 /**
  * {@internal defined in ./include/common.php }}

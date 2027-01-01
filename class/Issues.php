@@ -4,6 +4,8 @@
 
 namespace XoopsModules\Tag;
 
+use Xoops\Helpers\Utility\HtmlBuilder;
+
 /*
  You may not change or alter any portion of this comment or credits of
  supporting developers from this source code or any supporting source code
@@ -14,6 +16,8 @@ namespace XoopsModules\Tag;
  WITHOUT ANY WARRANTY; without even the implied warranty of
  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+
+
 /**
  * Module: Tag
  *
@@ -31,31 +35,31 @@ class Issues
     /**
      * @var array
      */
-    protected $hdrs;
+    private array $hdrs;
     /**
      * @var string module directory name
      */
-    protected $dirname;
+    private string $dirname;
     /**
-     * @var string response from involking curl
+     * @var string response from invoking curl
      */
-    protected $curl_response;
+    private string $curl_response;
     /**
      * @var int Curl response header size
      */
-    protected $hdrSize;
+    private int $hdrSize;
     /**
      * @var string Service URL for curl
      */
-    protected $serviceUrl;
+    private string $serviceUrl;
     /**
      * @var string prefix for all SESSION vars
      */
-    protected $sessPrefix;
+    private string $sessPrefix;
     /**
      * @var string class error text
      */
-    protected $err;
+    private string $err;
 
     /**
      * Constructor
@@ -78,11 +82,11 @@ class Issues
     /**
      * Function to put HTTP headers in an array
      *
-     * @param resource $curl
-     *
+     * @param \CurlHandle|resource $curl
+     * @param string               $hdrLine
      * @return int length of header line put into array
      */
-    public function handleHeaderLine($curl, string $hdrLine): int
+    final public function handleHeaderLine($curl, string $hdrLine): int
     {
         $this->hdrs[] = \trim($hdrLine);
 
@@ -95,12 +99,12 @@ class Issues
      *
      * @return array|string array($hdr => value) or false if not found
      */
-    public function getHeaderFromArray(string $hdr, bool $asArray = false)
+    final public function getHeaderFromArray(string $hdr, bool $asArray = false)
     {
         $val = '';
         foreach ($this->hdrs as $thisHdr) {
-            if (\preg_match("/^{$hdr}/i", $thisHdr)) {
-                $val = mb_substr($thisHdr, mb_strlen($hdr));
+            if (\preg_match("/^{$hdr}/i", (string) $thisHdr)) {
+                $val = mb_substr((string) $thisHdr, mb_strlen($hdr));
                 break;
             }
         }
@@ -109,11 +113,11 @@ class Issues
     }
 
     /**
-     * Returns response from involking Curl
+     * Returns response from invoking Curl
      *
-     * @param bool $serialized (default = false)
+     * @param bool|string $serialized (default = false)
      */
-    public function getCurlResponse(bool $serialized = false): string
+    final public function getCurlResponse(bool $serialized = false): string
     {
         return $serialized ? \serialize(\base64_encode($this->curl_response)) : $this->curl_response;
     }
@@ -123,7 +127,7 @@ class Issues
      *
      * @return int size of header in bytes
      */
-    public function getHdrSize(): int
+    final public function getHdrSize(): int
     {
         return $this->hdrSize;
     }
@@ -131,7 +135,7 @@ class Issues
     /**
      * Get the URL for curl
      */
-    public function getServiceUrl(): string
+    final public function getServiceUrl(): string
     {
         return $this->serviceUrl;
     }
@@ -139,7 +143,7 @@ class Issues
     /**
      * Get the Prefix for SESSION variable
      */
-    public function getSessPrefix(): string
+    final public function getSessPrefix(): string
     {
         return $this->sessPrefix;
     }
@@ -151,9 +155,9 @@ class Issues
      *
      * @return string prefix
      */
-    public function setSessPrefix(string $prefix): string
+    final public function setSessPrefix(string $prefix): string
     {
-        $this->sessPrefix = \htmlspecialchars($prefix, \ENT_QUOTES | \ENT_HTML5) . '_';
+        $this->sessPrefix = HtmlBuilder::escape($prefix) . '_';
 
         return $this->sessPrefix;
     }
@@ -161,7 +165,7 @@ class Issues
     /**
      * Get the SESSION variable name for Etag key
      */
-    public function getsKeyEtag(): string
+    final public function getsKeyEtag(): string
     {
         return $this->sessPrefix . 'github_etag';
     }
@@ -169,7 +173,7 @@ class Issues
     /**
      * Get the SESSION variable name for Header Size key
      */
-    public function getsKeyHdrSize(): string
+    final public function getsKeyHdrSize(): string
     {
         return $this->sessPrefix . 'github_hdr_size';
     }
@@ -177,7 +181,7 @@ class Issues
     /**
      * Get the SESSION variable name for Response key
      */
-    public function getsKeyResponse(): string
+    final public function getsKeyResponse(): string
     {
         return $this->sessPrefix . 'github_curl_response';
     }
@@ -185,7 +189,7 @@ class Issues
     /**
      * Get the SESSION variable name for Array key
      */
-    public function getsKeyArray(): array
+    final public function getsKeyArray(): array
     {
         return [$this->getsKeyEtag(), $this->getsKeyHdrSize(), $this->getsKeyResponse()];
     }
@@ -195,9 +199,9 @@ class Issues
      *
      * @return string|bool Etag key or false if tag not set
      */
-    public function getCachedEtag()
+    final public function getCachedEtag()
     {
-        return isset($_SESSION[$this->getsKeyEtag()]) ? \base64_decode(\unserialize($_SESSION[$this->getsKeyEtag()]), true) : false;
+        return isset($_SESSION[$this->getsKeyEtag()]) ? \base64_decode((string) \unserialize($_SESSION[$this->getsKeyEtag()]), true) : false;
     }
 
     /**
@@ -205,7 +209,7 @@ class Issues
      *
      * @param string $msg the error message to save
      */
-    public function setError(string $msg): void
+    final public function setError(string $msg): void
     {
         $this->err = $msg;
     }
@@ -215,7 +219,7 @@ class Issues
      *
      * @return string the current error message
      */
-    public function getError(): string
+    final public function getError(): string
     {
         return $this->err;
     }
@@ -227,7 +231,7 @@ class Issues
      *
      * @return int the current header size from curl
      */
-    public function execCurl(): int
+    final public function execCurl(): int
     {
         $curl = \curl_init($this->getServiceUrl());
         \curl_setopt_array(
@@ -244,7 +248,7 @@ class Issues
                     'If-None-Match: ' . $this->getCachedEtag(),
                 ],
                 \CURLINFO_HEADER_OUT    => true,
-                \CURLOPT_HEADERFUNCTION => [$this, 'handleHeaderLine'],
+                \CURLOPT_HEADERFUNCTION => \Closure::fromCallable([$this, 'handleHeaderLine']),
             ]
         );
         // execute the session
@@ -252,13 +256,12 @@ class Issues
         // get the header size and finish off the session
         $this->hdrSize = \curl_getinfo($curl, \CURLINFO_HEADER_SIZE);
         $this->hdrSize = (int)$this->hdrSize;
-        \curl_close($curl);
 
         $hdrEtag = $this->getHeaderFromArray('Etag: ');
 
         $_SESSION[$this->getsKeyEtag()]     = \serialize(\base64_encode($hdrEtag));
         $_SESSION[$this->getsKeyHdrSize()]  = \serialize($this->hdrSize);
-        $_SESSION[$this->getsKeyResponse()] = \serialize(\base64_encode($this->curl_response));
+        $_SESSION[$this->getsKeyResponse()] = \serialize(\base64_encode((string)$this->curl_response));
 
         return $this->hdrSize;
     }

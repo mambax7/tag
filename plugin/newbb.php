@@ -12,17 +12,21 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
 use Xmf\Request;
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Get item fields:
@@ -55,7 +59,7 @@ function newbb_tag_iteminfo(array &$items): bool
     $helper = \XoopsModules\Newbb\Helper::getInstance();
     /** @var \XoopsModules\Newbb\TopicHandler $itemHandler */
     $itemHandler = $helper->getHandler('Topic');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('topic_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('topic_id', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -65,7 +69,7 @@ function newbb_tag_iteminfo(array &$items): bool
                 'uid'     => $item_obj->getVar('topic_poster'),
                 'link'    => "viewtopic.php?topic_id={$item_id}",
                 'time'    => $item_obj->getVar('topic_time'),
-                'tags'    => Utility::tag_parse_tag($item_obj->getVar('topic_tags', 'n')),
+                'tags'    => Utility::parseTag($item_obj->getVar('topic_tags', 'n')),
                 'content' => '',
             ];
         }
@@ -88,10 +92,10 @@ function newbb_tag_synchronization(int $mid): bool
     $linkHandler = Helper::getInstance()->getHandler('Link'); //@var \XoopsModules\Tag\Handler $tagHandler
 
     //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = Request::getInt('mid');
+//    $mid = Request::getInt('mid');
 
     /* clear tag-item links */
-    /** {@internal the following statement isn't really needed any more (MySQL is really old)
+    /** {@internal the following statement isn't really needed any more (MySQL is very old)
      *   and some hosting companies block the $GLOBALS['xoopsDB']->getServerVersion() function for security
      *   reasons. }
      */
@@ -109,7 +113,7 @@ function newbb_tag_synchronization(int $mid): bool
                 "        )";
         endif;
     */
-    if (!$result = $linkHandler->db->queryF($sql)) {
+    if (!$result = $linkHandler->db->exec($sql)) {
         //xoops_error($linkHandler->db->error());
     }
 

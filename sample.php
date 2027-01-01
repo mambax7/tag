@@ -10,20 +10,25 @@
 */
 
 use Xmf\Request;
-use XoopsModules\Tag\FormTag;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Form\FormTag,
+    Helper as TagHelper,
+    Tagbar,
+    Utility
+};
 
 /** {@internal - DO NOT INCLUDE THE FOLLOWING LINE IN YOUR PLUGIN, IT IS INCLUDED
  *               HERE TO PREVENT THIS INSTRUCTIONAL FILE FROM BEING EXECUTED }}
  */
 
-redirect_header('../../index.php', 0);
+header('Location: ../../index.php');
+exit;
 
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
@@ -55,7 +60,7 @@ The following steps are needed to enable tag for a module ("mymodule"):
 
 //-----------  Step 1: add tag input box to your item edit form  -----------
 // File: edit.item.php
-if (\class_exists(\XoopsModules\Tag\FormTag::class) && xoops_isActiveModule('tag')) {
+if (\class_exists(\XoopsModules\Tag\Form\FormTag::class) && xoops_isActiveModule('tag')) {
     $itemid = $item_obj->isNew() ? 0 : $item_obj->getVar('itemid');
     $form_item->addElement(new \XoopsModules\Tag\FormTag('item_tag', 60, 255, $itemid, $catid = 0));
 }
@@ -63,13 +68,12 @@ if (\class_exists(\XoopsModules\Tag\FormTag::class) && xoops_isActiveModule('tag
 
 //-----------  Step 2: add tag storage after item storage -----------
 // File: submit.item.php
-use XoopsModules\Tag\Helper as TagHelper;
 
 /** @var \XoopsModules\Tag\TagHandler $tagHandler */
 $tagHandler = TagHelper::getInstance()->getHandler('Tag'); // xoops_getModuleHandler('tag', 'tag');
-if (is_array($_POST['item_tag'])) {
+if (is_array(Request::getVar('item_tag', null, 'POST', 'none', Request::MASK_ALLOW_RAW | Request::MASK_NO_TRIM))) {
     $item_tag = Request::getArray('item_tag', [], 'POST');
-} elseif (is_string($_POST['item_tag'])) {
+} elseif (is_string(Request::getText('item_tag', '', 'POST'))) {
     $item_tag = Request::getString('item_tag', '', 'POST');
 }
 $tagHandler->updateByItem($item_tag, $itemid, $GLOBALS['xoopsModule']->getVar('dirname'), $catid = 0);
@@ -94,7 +98,7 @@ function mymodule_tag_iteminfo(array $items): bool
         }
     }
     $itemHandler = $helper->getHandler('Item');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('itemid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('itemid', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -104,7 +108,7 @@ function mymodule_tag_iteminfo(array $items): bool
                 'uid'     => $item_obj->getVar('uid'),
                 'link'    => "view.item.php?itemid={$item_id}",
                 'time'    => $item_obj->getVar('item_time'),
-                'tags'    => XoopsModules\Tag\Utility::tag_parse_tag($item_obj->getVar('item_tags', 'n')), // optional
+                'tags'    => XoopsModules\Tag\Utility::parseTag($item_obj->getVar('item_tags', 'n')), // optional
                 'content' => '',
             ];
         }
@@ -122,7 +126,6 @@ function mymodule_tag_synchronization(int $mid): void
 
 //----------- Step 4: Display tags on our item page ----------------
 // File: view.item.php
-use XoopsModules\Tag\Tagbar;
 $tagBar = new Tagbar();
 $GLOBALS['xoopsTpl']->assign('tagbar', $tagBar->getTagbar($itemid, $catid = 0));
 // File: mymodule_item_template.tpl
@@ -172,7 +175,7 @@ $modversion['blocks'][] = [
 // File: module_block_tag.php
 /**
  * @param array $options
- * @return array|bool
+ * @return array
  */
 function mymodule_tag_block_cloud_show(array $options)
 {
@@ -184,6 +187,7 @@ function mymodule_tag_block_cloud_show(array $options)
 
 /**
  * @param array $options
+ * @return string
  */
 function mymodule_tag_block_cloud_edit(array $options): string
 {
@@ -194,7 +198,7 @@ function mymodule_tag_block_cloud_edit(array $options): string
 
 /**
  * @param array $options
- * @return array|bool
+ * @return array
  */
 function mymodule_tag_block_top_show(array $options)
 {
@@ -206,8 +210,9 @@ function mymodule_tag_block_top_show(array $options)
 
 /**
  * @param array $options
+ * @return string|null
  */
-function mymodule_tag_block_top_edit(array $options): string
+function mymodule_tag_block_top_edit(array $options): ?string
 {
     require_once $GLOBALS['xoops']->path('/modules/tag/blocks/block.php');
 

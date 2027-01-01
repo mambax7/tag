@@ -12,15 +12,14 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @since           1.00
  */
 
-use Xmf\Request;
-use XoopsModules\Tag\Helper;
-
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 /**
  * Generate tag item information
  *
@@ -42,7 +41,7 @@ function extgallery_tag_iteminfo(array &$items): bool
 
     /** @var \XoopsModules\Extgallery\PublicPhotoHandler $itemHandler */
     $itemHandler = \XoopsModules\Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('photo_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('photo_id', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -72,36 +71,13 @@ function extgallery_tag_iteminfo(array &$items): bool
  */
 function extgallery_tag_synchronization(int $mid): bool
 {
-    /** @var \XoopsModules\Extgallery\PublicPhotoHandler $itemHandler */
-    $itemHandler = \XoopsModules\Extgallery\Helper::getInstance()->getHandler('PublicPhoto');
-    /** @var \XoopsModules\Tag\LinkHandler $linkHandler */
-    $linkHandler = Helper::getInstance()->getHandler('Link'); //@var \XoopsModules\Tag\Handler $tagHandler
+    $db         = $GLOBALS['xoopsDB'];
+    $linkTable  = $db->prefix('tag_link');
+    $photoTable = $db->prefix('extgallery_publicphoto');
 
-    //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = Request::getInt('mid');
+    $sql = "DELETE FROM {$linkTable}"
+           . " WHERE tag_modid = {$mid}"
+           . " AND tag_itemid NOT IN (SELECT photo_id FROM {$photoTable} WHERE photo_approved > 0)";
 
-    /* clear tag-item links */
-    /** {@internal the following statement isn't really needed any more (MySQL is really old)
-     *   and some hosting companies block the $GLOBALS['xoopsDB']->getServerVersion() function for security
-     *   reasons.}
-     */
-    //    if (version_compare( $GLOBALS['xoopsDB']->getServerVersion(), "4.1.0", "ge" )):
-    $sql = "DELETE FROM {$linkHandler->table}" . " WHERE tag_modid = {$mid}" . ' AND (tag_itemid NOT IN ' . "       (SELECT DISTINCT {$itemHandler->keyName} " . "        FROM {$itemHandler->table} " . "          WHERE {$itemHandler->table}.photo_approved > 0" . '       )' . '     )';
-    /*
-        else:
-        $sql =  "    DELETE {$linkHandler->table} FROM {$linkHandler->table}" .
-                "    LEFT JOIN {$itemHandler->table} AS aa ON {$linkHandler->table}.tag_itemid = aa.{$itemHandler->keyName} " .
-                "    WHERE " .
-                "        tag_modid = {$mid}" .
-                "        AND " .
-                "        ( aa.{$itemHandler->keyName} IS NULL" .
-                "            OR aa.photo_approved < 1" .
-                "        )";
-        endif;
-    */
-    if (!$result = $linkHandler->db->queryF($sql)) {
-        //xoops_error($linkHandler->db->error());
-    }
-
-    return (bool)$result;
+    return false !== $db->exec($sql);
 }

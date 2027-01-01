@@ -12,7 +12,7 @@
 /**
  * xmnews module
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @author          Mage Gregory (AKA Mage)
  */
@@ -20,6 +20,11 @@
 //use XoopsModules\Tag\Helper;
 use Xmf\Module\Helper;
 
+/**
+ * @param array $items
+ *
+ * @return bool
+ */
 function xmnews_tag_iteminfo(array &$items): bool
 {
     if (empty($items)) {
@@ -37,8 +42,8 @@ function xmnews_tag_iteminfo(array &$items): bool
     }
     $helper      = Helper::getHelper('xmnews');
     $newsHandler = $helper->getHandler('xmnews_news');
-    $items_obj   = $newsHandler->getObjects(new \Criteria('news_id', '(' . implode(', ', $items_id) . ')', 'IN'), true);
-    if (count($items_obj) > 0) {
+    $items_obj   = $newsHandler->getObjects(new \Criteria('news_id', $items_id, 'IN'), true);
+    if ((is_countable($items_obj) ? count($items_obj) : 0) > 0) {
         foreach (array_keys($items) as $cat_id) {
             foreach (array_keys($items[$cat_id]) as $item_id) {
                 $item_obj                 = $items_obj[$item_id];
@@ -47,7 +52,7 @@ function xmnews_tag_iteminfo(array &$items): bool
                     'uid'     => $item_obj->getVar('news_userid'),
                     'link'    => "article.php?news_id={$item_id}",
                     'time'    => $item_obj->getVar('news_date'),
-                    'tags'    => \XoopsModules\Tag\Utility::tag_parse_tag($item_obj->getVar('news_mkeyword', 'n')), // optional
+                    'tags'    => \XoopsModules\Tag\Utility::parseTag($item_obj->getVar('news_mkeyword', 'n')), // optional
                     'content' => '',
                 ];
             }
@@ -70,7 +75,7 @@ function xmnews_tag_synchronization(int $mid): bool
     $linkHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Link');
 
     //    $mid = XoopsFilterInput::clean($mid, 'INT');
-    $mid = \Xmf\Request::getInt('mid');
+//    $mid = \Xmf\Request::getInt('mid');
 
     /* clear tag-item links */
     $sql    = "    DELETE FROM {$linkHandler->table}"
@@ -80,10 +85,10 @@ function xmnews_tag_synchronization(int $mid): bool
               . '        ( tag_itemid NOT IN '
               . "            ( SELECT DISTINCT {$newsHandler->keyName} "
               . "                FROM {$newsHandler->table} "
-              . "                WHERE {$newsHandler->table}.status = 1"
+              . "                WHERE {$newsHandler->table}.news_status = 1"
               . '            ) '
               . '        )';
-    $result = $linkHandler->db->queryF($sql);
+    $result = $linkHandler->db->exec($sql);
 
     return (bool)$result;
 }

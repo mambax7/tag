@@ -12,41 +12,45 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
 
 use Xmf\Request;
-use XoopsModules\Tag;
-use XoopsModules\Tag\Constants;
-
+use Xoops\Helpers\Service\Url;
+use Xoops\Helpers\Utility\Data;
+use XoopsModules\Tag\{
+    Constants,
+    Helper
+};
 require_once __DIR__ . '/admin_header.php';
 require_once $GLOBALS['xoops']->path('/class/xoopsformloader.php');
+/** @var Helper $helper */
 require_once $helper->path('include/vars.php');
 
-xoops_cp_header();
+$moduleWorkspace->header();
 
 /** @var \Xmf\Module\Admin $adminObject */
-$adminObject->displayNavigation(basename(__FILE__));
+$moduleWorkspace->navigation($adminObject, basename(__FILE__));
 
-$modid = Request::getInt('modid', Constants::DEFAULT_ID);
-$start = Request::getInt('start', Constants::BEGINNING);
-$limit = Request::getInt('limit', Constants::DEFAULT_LIMIT);
+$modid = Request::getStrictInt('modid', Constants::DEFAULT_ID);
+$start = Request::getStrictInt('start', Constants::BEGINNING);
+$limit = Request::getStrictInt('limit', Constants::DEFAULT_LIMIT);
 
 $sql           = 'SELECT tag_modid, COUNT(DISTINCT tag_id) AS count_tag' . ' FROM ' . $GLOBALS['xoopsDB']->prefix('tag_link') . ' GROUP BY tag_modid';
 $counts_module = [];
 $module_list   = [];
 $result        = $GLOBALS['xoopsDB']->query($sql);
-if ($result instanceof \mysqli_result) {
+if ($GLOBALS['xoopsDB']->isResultSet($result)) {
     while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
         $counts_module[$myrow['tag_modid']] = $myrow['count_tag'];
     }
     if (!empty($counts_module)) {
         /** @var \XoopsModuleHandler $moduleHandler */
         $moduleHandler = xoops_getHandler('module');
-        $module_list   = $moduleHandler->getList(new \Criteria('mid', '(' . implode(', ', array_keys($counts_module)) . ')', 'IN'));
+        $module_list   = $moduleHandler->getList(new \Criteria('mid', array_keys($counts_module), 'IN'));
     }
 } else {
     \trigger_error($GLOBALS['xoopsDB']->error());
@@ -87,13 +91,17 @@ if (Request::hasVar('start', 'GET')) {
     if ($modid > Constants::DEFAULT_ID) {
         $criteria->add(new \Criteria('l.tag_modid', (string)$modid));
     }
-    $tags = $tagHandler->getByLimit($limit, $start, $criteria, null, false);
-    //    $tags = $tagHandler->getByLimit(0, 0, $criteria, null, false);
-    if ($tags && is_array($tags)) {
+    $tags = $tagHandler->getByLimit($limit, $start, $criteria, null, false, false);
+    //    $tags = $tagHandler->getByLimit(0, 0, $criteria, null, false, false);
+    if ($tags && \is_array($tags)) {
         foreach ($tags as $tag_id => $tag) {
-            $tagHandler->update_stats($tag_id, (int)((-1 == $modid) ? Constants::DEFAULT_ID : $tag['modid'] ?? 0));
+            $tagHandler->updateStats($tag_id, (int)((-1 == $modid) ? Constants::DEFAULT_ID : $tag['modid'] ?? 0));
         }
-        $helper->redirect("admin/syn.tag.php?modid={$modid}&amp;start=" . ($start + $limit) . "&amp;limit={$limit}", Constants::REDIRECT_DELAY_MEDIUM, _AM_TAG_IN_PROCESS);
+        $syncTarget = Url::onSiteTarget(
+            $helper->url('admin/syn.tag.php?' . Data::toQueryString(['modid' => $modid, 'start' => $start + $limit, 'limit' => $limit])),
+            $helper->url('admin/syn.tag.php')
+        );
+        redirect_header($syncTarget, Constants::REDIRECT_DELAY_MEDIUM, _AM_TAG_IN_PROCESS);
     }
     echo '<h2>' . _AM_TAG_FINISHED . "</h2>\n";
 }

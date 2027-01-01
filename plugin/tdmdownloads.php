@@ -41,7 +41,7 @@ function tdmdownloads_tag_iteminfo(array &$items): bool
     /** @var \XoopsModules\Tdmdownloads\DownloadsHandler $itemHandler */
     $itemHandler = \XoopsModules\Tdmdownloads\Helper::getInstance()->getHandler('Downloads');
 
-    $items_obj = $itemHandler->getObjects(new \Criteria('lid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj = $itemHandler->getObjects(new \Criteria('lid', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -63,6 +63,10 @@ function tdmdownloads_tag_iteminfo(array &$items): bool
     return true;
 }
 
+/**
+ * @param int $mid
+ * @return void
+ */
 function tdmdownloads_tag_synchronization(int $mid): void
 {
     //    $itemHandler = $helper->getHandler('Downloads', 'tdmdownloads');
@@ -95,7 +99,7 @@ function tdmdownloads_tag_synchronization(int $mid): void
                . '            OR aa.status < 1'
                . '        )';
     endif;
-    if (!$result = $linkHandler->db->queryF($sql)) {
+    if (!$result = $linkHandler->db->exec($sql)) {
         //xoops_error($linkHandler->db->error());
     }
 }

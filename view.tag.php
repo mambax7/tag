@@ -12,49 +12,48 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
 
 use Xmf\Request;
+use Xoops\Helpers\Utility\Data;
+use Xoops\Helpers\Utility\HtmlBuilder;
+use Xoops\Helpers\Utility\Pagination;
+use Xoops\ModuleTools\Common\Breadcrumb;
 use XoopsModules\Tag\{
-    Common,
     Constants,
     Tagbar,
+    TagHandler,
     Utility
 };
 
 require_once __DIR__ . '/header.php';
 
 //@todo refactor this code - it "works" but it's not right. Look at previous revs using $args_num to see what it's suppose to do
-if (Utility::tag_parse_args($args, $args_string)) {
-    $args['tag']   = !empty($args['tag']) ? $args['tag'] : (is_numeric($args_string[0]) ? $args_string[0] : Constants::DEFAULT_ID);
-    $args['term']  = !empty($args['term']) ? $args['term'] : (!empty($args_string[0]) ? $args_string[0] : null);
+if (Utility::parseArgs($args, $args_string)) {
+    $firstArg      = $args_string[0] ?? null;
+    $args['tag']   = !empty($args['tag']) ? $args['tag'] : ((null !== $firstArg && is_numeric($firstArg)) ? $firstArg : Constants::DEFAULT_ID);
+    $args['term']  = !empty($args['term']) ? $args['term'] : (!empty($firstArg) ? $firstArg : null);
     $args['modid'] = !empty($args['modid']) ? $args['modid'] : Constants::DEFAULT_ID;
     $args['catid'] = !empty($args['catid']) ? $args['catid'] : Constants::DEFAULT_ID;
     $args['start'] = !empty($args['start']) ? $args['start'] : Constants::BEGINNING;
 }
-/*
-$tagid = (int)(empty($_GET['tag']) ? @$args['tag'] : $_GET['tag']);
-$tag_term = empty($_GET['term']) ? @$args['term'] : Request::getString('term', '', 'GET');
-$modid = (int)(empty($_GET['modid']) ? @$args['modid'] : $_GET['modid']);
-$catid = (int)(empty($_GET['catid']) ? @$args['catid'] : $_GET['catid']);
-$start = (int)(empty($_GET['start']) ? @$args['start'] : $_GET['start']);
-*/
-$tagid    = (empty($_GET['tag'])) ? @$args['tag'] : Request::getInt('tag', Constants::DEFAULT_ID, 'GET');
-$tag_term = empty($_GET['term']) ? @$args['term'] : Request::getString('term', '', 'GET');
-$modid    = (int)(empty($_GET['modid'])) ? @$args['modid'] : Request::getInt('modid', Constants::DEFAULT_ID, 'GET');
-$catid    = (int)(empty($_GET['catid'])) ? @$args['catid'] : Request::getInt('catid', Constants::DEFAULT_ID, 'GET');
-$start    = (int)(empty($_GET['start'])) ? @$args['start'] : Request::getInt('start', Constants::BEGINNING, 'GET');
+$tagRaw   = Request::getString('term', '', 'GET');
+$tagid    = ('' !== Request::getString('tag', '', 'GET')) ? Request::getStrictInt('tag', Constants::DEFAULT_ID, 'GET') : (int) ($args['tag'] ?? Constants::DEFAULT_ID);
+$tag_term = ('' !== $tagRaw) ? $tagRaw : ($args['term'] ?? null);
+$modid    = ('' !== Request::getString('modid', '', 'GET')) ? Request::getStrictInt('modid', Constants::DEFAULT_ID, 'GET') : (int) ($args['modid'] ?? Constants::DEFAULT_ID);
+$catid    = ('' !== Request::getString('catid', '', 'GET')) ? Request::getStrictInt('catid', Constants::DEFAULT_ID, 'GET') : (int) ($args['catid'] ?? Constants::DEFAULT_ID);
+$start    = ('' !== Request::getString('start', '', 'GET')) ? Request::getStrictInt('start', Constants::BEGINNING, 'GET') : (int) ($args['start'] ?? Constants::BEGINNING);
 
 if (empty($modid) && ($GLOBALS['xoopsModule'] instanceof \XoopsModule)
     && 'tag' !== $GLOBALS['xoopsModule']->getVar('dirname', 'n')) {
     $modid = $GLOBALS['xoopsModule']->getVar('mid');
 }
 
-/** @var \XoopsModules\Tag\TagHandler $tagHandler */
+/** @var TagHandler $tagHandler */
 $tagHandler = $helper->getHandler('Tag');
 
 if (!empty($tagid)) { // have a tag_id, so check to see if it yields a valid Tag object
@@ -63,7 +62,7 @@ if (!empty($tagid)) { // have a tag_id, so check to see if it yields a valid Tag
     }
     $tag_term = $tagObj->getVar('tag_term', 'n');
 } elseif (!empty($tag_term)) {
-    if (!$tags_obj = $tagHandler->getObjects(new \Criteria('tag_term', $myts->addSlashes(trim($tag_term))))) {
+    if (!$tags_obj = $tagHandler->getObjects(new \Criteria('tag_term', $GLOBALS['xoopsDB']->escape(trim((string) $tag_term))))) {
         $helper->redirect('index.php', Constants::REDIRECT_DELAY_MEDIUM, _MD_TAG_INVALID);
     }
     $tagObj = $tags_obj[0];
@@ -72,24 +71,24 @@ if (!empty($tagid)) { // have a tag_id, so check to see if it yields a valid Tag
     $helper->redirect('index.php', Constants::REDIRECT_DELAY_MEDIUM, _MD_TAG_INVALID);
 }
 // made it here, so now we have a valid $tagid and $tag_term
-$tag_term = mb_convert_case($tag_term, MB_CASE_TITLE, 'UTF-8');
+$tag_term = mb_convert_case((string) $tag_term, MB_CASE_TITLE, 'UTF-8');
 
 // @todo: where does $tag_desc come from? - looks like it will always be empty
 if (!empty($tag_desc)) {
     $page_title = $tag_desc;
 } else {
     $module_name = ('tag' === $GLOBALS['xoopsModule']->getVar('dirname', 'n')) ? $GLOBALS['xoopsConfig']['sitename'] : $GLOBALS['xoopsModule']->getVar('name', 'n');
-    $module_name = mb_convert_case($module_name, MB_CASE_TITLE, 'UTF-8');
-    $page_title  = sprintf(_MD_TAG_TAGVIEW, htmlspecialchars($tag_term, ENT_QUOTES | ENT_HTML5), $module_name);
+    $module_name = mb_convert_case((string) $module_name, MB_CASE_TITLE, 'UTF-8');
+    $page_title  = sprintf(_MD_TAG_TAGVIEW, HtmlBuilder::escape((string) $tag_term), $module_name);
 }
 $GLOBALS['xoopsOption']['template_main']   = 'tag_view.tpl';
 $GLOBALS['xoopsOption']['xoops_pagetitle'] = strip_tags($page_title);
 
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 $GLOBALS['xoTheme']->addStylesheet("browse.php?modules/{$moduleDirName}/assets/css/style.css");
 
-$tag_config = Utility::tag_load_config();
-Utility::tag_define_url_delimiter();
+$tag_config = Utility::loadConfig();
+Utility::defineUrlDelimiter();
 
 $limit = empty($tag_config['items_perpage']) ? Constants::DEFAULT_LIMIT : $tag_config['items_perpage'];
 
@@ -115,7 +114,7 @@ if (0 < count($items_array)) {
 
     /** @var \XoopsModuleHandler $moduleHandler */
     $moduleHandler    = xoops_getHandler('module');
-    $module_obj_array = $moduleHandler->getObjects(new \Criteria('mid', '(' . implode(', ', array_keys($module_item_array)) . ')', 'IN'), true);
+    $module_obj_array = $moduleHandler->getObjects(new \Criteria('mid', array_keys($module_item_array), 'IN'), true);
     foreach ($module_obj_array as $mid => $moduleObj) {
         $dirname = $moduleObj->getVar('dirname', 'n');
         //$dirname = $module_obj_array[$mid]->getVar('dirname', 'n');
@@ -149,7 +148,8 @@ foreach ($items_array as $key => $myItem) {
      * uid
      * tags
      */
-    if (!$item = @$module_item_array[$myItem['modid']][$myItem['catid']][$myItem['itemid']]) {
+    $item = $module_item_array[$myItem['modid']][$myItem['catid']][$myItem['itemid']] ?? null;
+    if (!$item) {
         continue;
     }
     $item['module']    = $module_obj_array[$myItem['modid']]->getVar('name');
@@ -175,16 +175,25 @@ xoops_load('XoopsUserUtility');
 $users = \XoopsUserUtility::getUnameFromIds(array_keys($uids));
 
 foreach ($items_data as $key => $item) {
-    $items_data[$key]['uname'] = $users[$item['uid']];
+    $items_data[$key]['uname'] = $users[$item['uid']] ?? '';
 }
 
+$tag_pagination = null;
+$pagenav        = '';
 if (!empty($start) || count($items_data) >= $limit) {
-    $count_item = $tagHandler->getItemCount($tagid, $modid, $catid); // Tag, modid, catid
-    require_once $GLOBALS['xoops']->path('/class/pagenav.php');
-    $nav     = new \XoopsPageNav($count_item, $limit, $start, 'start', "tag={$tagid}&amp;catid={$catid}");
-    $pagenav = $nav->renderNav(4);
-} else {
-    $pagenav = '';
+    $count_item     = (int) $tagHandler->getItemCount($tagid, $modid, $catid); // Tag, modid, catid
+    $pages          = Pagination::fromOffset($count_item, $limit, $start);
+    $queryParams    = ['tag' => $tagid, 'catid' => $catid];
+    if (!empty($modid)) {
+        $queryParams['modid'] = $modid;
+    }
+    $queryString    = Data::toQueryString($queryParams);
+    $tag_pagination = [
+        'total'      => $pages->total(),
+        'limit'      => $pages->limit(),
+        'start'      => $pages->offset(),
+        'urlPattern' => $helper->url('view.tag.php?' . $queryString . '&start={start}'),
+    ];
 }
 
 //add-ons to tag externally (e.g. Google, Flickr)
@@ -193,34 +202,37 @@ if (!empty($GLOBALS['_MD_TAG_ADDONS'])) {
     $tag_addon['title'] = _MD_TAG_TAG_ON;
     foreach ($GLOBALS['_MD_TAG_ADDONS'] as $key => $_tag) {
         $_term                 = (empty($_tag['function']) || !function_exists($_tag['function'])) ? $tag_term : $_tag['function']($tag_term);
-        $tag_addon['addons'][] = "<a href='" . sprintf($_tag['link'], urlencode($_term)) . "' target='{$key}' title='{$_tag['title']}'>{$_tag['title']}</a>";
+        $addonTitle            = HtmlBuilder::escape((string) ($_tag['title'] ?? ''));
+        $addonTarget           = HtmlBuilder::escape((string) $key);
+        $addonHref             = HtmlBuilder::escape(sprintf((string) $_tag['link'], urlencode((string) $_term)));
+        $tag_addon['addons'][] = "<a href='{$addonHref}' target='{$addonTarget}' title='{$addonTitle}'>{$addonTitle}</a>";
     }
 }
 
 // Breadcrumb
-$breadcrumb = new Common\Breadcrumb();
+$breadcrumb = new Breadcrumb();
 $breadcrumb->addLink($helper->getModule()->getVar('name'), $helper->url());
 $breadcrumb->addLink(_MD_TAG_TAGS, $helper->url('list.tag.php'));
-//$breadcrumb->addLink(htmlspecialchars($tag_term, ENT_QUOTES | ENT_HTML5), $helper->url('view.tag.php' . URL_DELIMITER . urlencode($tag_term)));
-$breadcrumb->addLink(htmlspecialchars($tag_term, ENT_QUOTES | ENT_HTML5));
+$breadcrumb->addLink(HtmlBuilder::escape((string) $tag_term));
 
-$GLOBALS['xoopsTpl']->assign(
+$xoopsTpl->assign(
     [
         'module_name'            => $GLOBALS['xoopsModule']->getVar('name'),
         'tag_id'                 => $tagid,
         'tag_term'               => urlencode($tag_term),
-        'tag_title'              => htmlspecialchars($tag_term, ENT_QUOTES | ENT_HTML5),
+        'tag_title'              => HtmlBuilder::escape((string) $tag_term),
         'tag_page_title'         => $page_title,
         'tag_breadcrumb'         => $breadcrumb->render(),
-        // Loading module meta data, NOT THE RIGHT WAY DOING IT
+        // Loading module metadata, NOT THE RIGHT WAY DOING IT
         'xoops_pagetitle'        => $GLOBALS['xoopsOption']['xoops_pagetitle'],
         //'xoops_module_header'    => $GLOBALS['xoopsOption']['xoops_module_header'],
         'xoops_meta_description' => $GLOBALS['xoopsOption']['xoops_pagetitle'],
     ]
 );
 //@todo do these need to be assign by ref?
-$xoopsTpl->assign_by_ref('tag_addon', $tag_addon);
-$xoopsTpl->assign_by_ref('tag_articles', $items_data);
-$xoopsTpl->assign_by_ref('pagenav', $pagenav);
+$xoopsTpl->assign('tag_addon', $tag_addon);
+$xoopsTpl->assign('tag_articles', $items_data);
+$xoopsTpl->assign('pagenav', $pagenav);
+$xoopsTpl->assign('tag_pagination', $tag_pagination);
 
 require_once __DIR__ . '/footer.php';

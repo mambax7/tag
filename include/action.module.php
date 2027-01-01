@@ -12,16 +12,18 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * */
 
 use XoopsModules\Tag;
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
-defined('TAG_INI') || require_once __DIR__ . '/vars.php';
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
+defined('TAG_INI') || require __DIR__ . '/vars.php';
 
 /**
  * @deprecated
@@ -29,9 +31,9 @@ defined('TAG_INI') || require_once __DIR__ . '/vars.php';
 function xoops_module_install_tag(\XoopsModule $module): bool
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/oninstall()' functions instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/oninstall()' functions instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
     return true;
@@ -43,9 +45,9 @@ function xoops_module_install_tag(\XoopsModule $module): bool
 function xoops_module_pre_install_tag(\XoopsModule $module): bool
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/oninstall()' functions instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/oninstall()' functions instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
     //check for minimum XOOPS version
     $currentVer  = mb_substr(XOOPS_VERSION, 6); // get the numeric part of string
@@ -65,8 +67,8 @@ function xoops_module_pre_install_tag(\XoopsModule $module): bool
     }
 
     // check for minimum PHP version
-    $phpLen   = mb_strlen(PHP_VERSION);
-    $extraLen = mb_strlen(PHP_EXTRA_VERSION);
+    $phpLen   = \mb_strlen(PHP_VERSION);
+    $extraLen = \mb_strlen(PHP_EXTRA_VERSION);
     $verNum   = mb_substr(PHP_VERSION, 0, $phpLen - $extraLen);
     $reqVer   = $module->getInfo('min_php');
     if ($verNum < $reqVer) {
@@ -85,7 +87,7 @@ function xoops_module_pre_install_tag(\XoopsModule $module): bool
 
     $modTables = $module->getInfo('tables');
     foreach ($modTables as $table) {
-        $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+        $GLOBALS['xoopsDB']->exec('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
     }
 
     return true;
@@ -97,9 +99,9 @@ function xoops_module_pre_install_tag(\XoopsModule $module): bool
 function xoops_module_pre_update_tag(\XoopsModule $module): bool
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onupdate()' functions instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onupdate()' functions instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
     $moduleDirName = \basename(\dirname(__DIR__));
     $utility       = new Tag\Utility();
@@ -116,9 +118,9 @@ function xoops_module_pre_update_tag(\XoopsModule $module): bool
 function xoops_module_pre_uninstall_tag(\XoopsModule $module): bool
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onuninstall()' functions instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onuninstall()' functions instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
     return true;
@@ -131,9 +133,9 @@ function xoops_module_pre_uninstall_tag(\XoopsModule $module): bool
 function xoops_module_update_tag(\XoopsModule $module, $prev_version = null): bool
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onupdate()' functions instead." . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use './tag/include/onupdate()' functions instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
     //load_functions("config");
     //mod_clearConfg($module->getVar("dirname", "n"));

@@ -10,16 +10,23 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
- * @license      GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
+ * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team, Herve Thouzard, Instant Zero
  */
 
 use XoopsModules\Xnews;
 use Xmf\Request;
-use XoopsModules\Tag\Helper;
-use XoopsModules\Tag\Utility;
+use XoopsModules\Tag\{
+    Helper,
+    Utility
+};
 
+/**
+ * @param array $items
+ *
+ * @return bool
+ */
 function xnews_tag_iteminfo(array &$items): bool
 {
     if (empty($items)) {
@@ -45,7 +52,7 @@ function xnews_tag_iteminfo(array &$items): bool
                     'uid'     => $item_obj->uid(),
                     'link'    => "article.php?storyid={$item_id}",
                     'time'    => $item_obj->published(),
-                    'tags'    => Utility::tag_parse_tag($item_obj->tags()), // optional
+                    'tags'    => Utility::parseTag($item_obj->tags()), // optional
                     'content' => $item_obj->hometext(),
                 ];
             }
@@ -55,6 +62,10 @@ function xnews_tag_iteminfo(array &$items): bool
     return true;
 }
 
+/**
+ * @param int $mid
+ * @return void
+ */
 function xnews_tag_synchronization(int $mid): void
 {
     global $xoopsDB;

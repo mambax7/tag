@@ -12,12 +12,14 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang (phppp or D.J.) <php_pp@hotmail.com>
  * @since           1.00
  */
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 define('_MD_TAG_TAGS', 'Tags');
 define('_MD_TAG_TAG_ON', 'Search Tags On');
@@ -48,9 +50,8 @@ $GLOBALS['_MD_TAG_ADDONS'] = [
         'link'  => 'https://technorati.com/search/index.php?q=%s&context=search',
     ],
     'flickr'   => [
-        'title'    => 'Flickr',
-        'link'     => 'https://www.flickr.com/photos/tags/%s/',
-        'function' => 'utf8_encode',
+        'title' => 'Flickr',
+        'link'  => 'https://www.flickr.com/photos/tags/%s/',
     ],
     'unsplash' => [
         'title' => 'Unsplash',

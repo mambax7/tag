@@ -19,6 +19,7 @@
  * @since     2.00
  */
 
+use Xoops\Helpers\Utility\HtmlBuilder;
 use XoopsModules\Tag\{
     Helper,
     Issues
@@ -46,7 +47,7 @@ if ($modIssues->getCachedEtag()) {
     $status = $modIssues->getHeaderFromArray('Status: ');
     if (preg_match('/^304 Not Modified/', $status)) {
         // Hasn't been modified so get response & header size from session
-        $curl_response = isset($_SESSION[$modIssues->getsKeyResponse()]) ? base64_decode(unserialize($_SESSION[$modIssues->getsKeyResponse()]), true) : [];
+        $curl_response = isset($_SESSION[$modIssues->getsKeyResponse()]) ? base64_decode((string) unserialize($_SESSION[$modIssues->getsKeyResponse()]), true) : [];
         $hdrSize       = isset($_SESSION[$modIssues->getsKeyHdrSize()]) ? unserialize($_SESSION[$modIssues->getsKeyHdrSize()]) : 0;
     } elseif (preg_match('/^200 OK/', $status)) {
         // Ok, request new info
@@ -56,7 +57,8 @@ if ($modIssues->getCachedEtag()) {
         $curl_response = $modIssues->getCurlResponse();
     } elseif (preg_match('/^403 Forbidden/', $status)) {
         // Probably exceeded rate limit
-        $responseArray = explode('\n', $modIssues->getCurlResponse());
+        /** @var array $responseArray */
+        $responseArray = explode('\n', (string) $modIssues->getCurlResponse());
         $msgEle        = array_search('message: ', $responseArray, true);
         if (false !== $msgEle) {
             // Found the error message so set it
@@ -84,10 +86,14 @@ if ($modIssues->getCachedEtag()) {
     $curl_response = $modIssues->getCurlResponse();
 }
 
-$hdr        = mb_substr($curl_response, 0, $hdrSize);
-$rspSize    = mb_strlen($curl_response) - $hdrSize;
-$response   = mb_substr($curl_response, -$rspSize);
-$issuesObjs = json_decode($response); //get as objects
+$hdr        = mb_substr((string)$curl_response, 0, $hdrSize);
+$rspSize    = \mb_strlen((string)$curl_response) - $hdrSize;
+$response   = mb_substr((string)$curl_response, -$rspSize);
+try {
+    $issuesObjs = json_decode($response, null, 512, JSON_THROW_ON_ERROR);
+} catch (\JsonException $e) {
+    \XoopsLogger::getInstance()->handleError(E_USER_WARNING, $e->getMessage(), __FILE__, __LINE__);
+}
 
 // isue table
 echo '<br>'
@@ -137,7 +143,7 @@ if (!empty($issuesObjs)) {
              . '    <td class="'
              . $cssClass
              . ' center"><a href="'
-             . $issue->html_url
+             . HtmlBuilder::escape((string) $issue->html_url)
              . '" target="_blank">'
              . (int)$issue->number
              . $suffix
@@ -150,14 +156,14 @@ if (!empty($issuesObjs)) {
              . '    <td class="'
              . $cssClass
              . ' left" style="padding-left: 2em;">'
-             . htmlspecialchars($issue->title, ENT_QUOTES | ENT_HTML5)
+             . HtmlBuilder::escape((string) $issue->title)
              . '</td>'
              . '    <td class="'
              . $cssClass
              . ' center"><a href="'
-             . htmlspecialchars($issue->user->html_url, ENT_QUOTES | ENT_HTML5)
+             . HtmlBuilder::escape((string) $issue->user->html_url)
              . '" target="_blank">'
-             . htmlspecialchars($issue->user->login, ENT_QUOTES | ENT_HTML5)
+             . HtmlBuilder::escape((string) $issue->user->login)
              . '</a></td>'
              . '  </tr>';
         $cssClass = ('odd' === $cssClass) ? 'even' : 'odd';
@@ -165,7 +171,7 @@ if (!empty($issuesObjs)) {
 }
 
 if (!empty($modIssues->getError())) {
-    echo '    <tr><td colspan="4" class="' . $cssClass . ' center bold italic">' . htmlspecialchars($modIssues->getError(), ENT_QUOTES | ENT_HTML5) . '</td></tr>';
+    echo '    <tr><td colspan="4" class="' . $cssClass . ' center bold italic">' . HtmlBuilder::escape((string) $modIssues->getError()) . '</td></tr>';
 } elseif (0 == $i) { // no issues found
     echo '    <tr><td colspan="4" class="' . $cssClass . ' center bold italic">' . _AM_TAG_ISSUES_NONE . '</td></tr>';
 }

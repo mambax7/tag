@@ -2,6 +2,8 @@
 
 namespace XoopsModules\Tag;
 
+use Xoops\Helpers\Utility\HtmlBuilder;
+
 /*
  You may not change or alter any portion of this comment or credits
  of supporting developers from this source code or any supporting source code
@@ -15,12 +17,14 @@ namespace XoopsModules\Tag;
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
-\defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Class TagHandler
@@ -28,7 +32,7 @@ namespace XoopsModules\Tag;
 class TagHandler extends \XoopsPersistableObjectHandler
 {
     public $table_link;
-    public $table_stats;
+    public string $table_stats;
 
     /**
      * Constructor
@@ -50,7 +54,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param int $catid  id of corresponding category, optional
      * @return array associative array of tags (id, term)
      */
-    public function getByItem(int $itemid, int $modid = 0, int $catid = 0): array
+    final public function getByItem(int $itemid, int $modid = 0, int $catid = 0): array
     {
         $ret = [];
 
@@ -68,7 +72,8 @@ class TagHandler extends \XoopsPersistableObjectHandler
                . ' ORDER BY o.tag_count DESC';
 
         $result = $this->db->query($sql);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
+            /** @var array $myrow */
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow[$this->keyName]] = $myrow['tag_term'];
             }
@@ -85,7 +90,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param int|string   $modid  module ID or module dirname, optional
      * @param int          $catid  id of corresponding category, optional
      */
-    public function updateByItem($tags, int $itemid, $modid = '', int $catid = 0): bool
+    final public function updateByItem($tags, int $itemid, $modid = '', int $catid = 0): bool
     {
         if (!empty($modid) && !\is_numeric($modid)) {
             if (($GLOBALS['xoopsModule'] instanceof \XoopsModule)
@@ -107,7 +112,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         if (empty($tags)) {
             $tags = [];
         } elseif (!\is_array($tags)) {
-            $tags = Utility::tag_parse_tag(\addslashes(\stripslashes($tags)));
+            $tags = Utility::parseTag(\addslashes(\stripslashes($tags)));
         }
 
         $tags_existing = $this->getByItem($itemid, $modid, $catid);
@@ -117,20 +122,20 @@ class TagHandler extends \XoopsPersistableObjectHandler
 
         if (0 < \count($tags_delete)) {
             $tags_delete = \array_map([$this->db, 'quoteString'], $tags_delete);
-            $tags_id     = &$this->getIds(new \Criteria('tag_term', '(' . \implode(', ', $tags_delete) . ')', 'IN'));
+            $tags_id = $this->getIds(new \Criteria('tag_term', $tags_delete, 'IN'));
             if (!empty($tags_id)) {
                 $sql = "DELETE FROM {$this->table_link}" . ' WHERE ' . "     {$this->keyName} IN (" . \implode(', ', $tags_id) . ')' . "     AND tag_modid = {$modid} AND tag_catid = {$catid} AND tag_itemid = {$itemid}";
-                if (false === ($result = $this->db->queryF($sql))) {
+                if (false === ($result = $this->db->exec($sql))) {
                     //@todo: decide if we should do something here on failure
                     \trigger_error($this->db->error());
                 }
                 $sql = 'DELETE FROM ' . $this->table . ' WHERE ' . '    tag_count < 2 AND ' . "     {$this->keyName} IN (" . \implode(', ', $tags_id) . ')';
-                if (false === ($result = $this->db->queryF($sql))) {
+                if (false === ($result = $this->db->exec($sql))) {
                     \trigger_error($this->db->error());
                 }
 
                 $sql = 'UPDATE ' . $this->table . ' SET tag_count = tag_count - 1' . ' WHERE ' . "     {$this->keyName} IN (" . \implode(', ', $tags_id) . ')';
-                if (false === ($result = $this->db->queryF($sql))) {
+                if (false === ($result = $this->db->exec($sql))) {
                     \trigger_error($this->db->error());
                 }
                 $tags_update = $tags_id;
@@ -141,7 +146,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
             $tag_link  = [];
             $tag_count = [];
             foreach ($tags_add as $tag) {
-                $tags_id = &$this->getIds(new \Criteria('tag_term', $tag));
+                $tags_id = $this->getIds(new \Criteria('tag_term', $tag));
                 if (!empty($tags_id)) {
                     $tag_id      = $tags_id[0];
                     $tag_count[] = $tag_id;
@@ -156,19 +161,19 @@ class TagHandler extends \XoopsPersistableObjectHandler
                 $tags_update[] = $tag_id;
             }
             $sql = "INSERT INTO {$this->table_link}" . ' (tag_id, tag_itemid, tag_catid, tag_modid, tag_time) ' . ' VALUES ' . \implode(', ', $tag_link);
-            if (false === ($result = $this->db->queryF($sql))) {
+            if (false === ($result = $this->db->exec($sql))) {
                 \trigger_error($this->db->error());
             }
             if (!empty($tag_count)) {
                 $sql = 'UPDATE ' . $this->table . ' SET tag_count = tag_count+1' . ' WHERE ' . "     {$this->keyName} IN (" . \implode(', ', $tag_count) . ')';
-                if (false === ($result = $this->db->queryF($sql))) {
+                if (false === ($result = $this->db->exec($sql))) {
                     \trigger_error($this->db->error());
                 }
             }
         }
         if (\is_array($tags_update)) {
             foreach ($tags_update as $tag_id) {
-                $this->update_stats((int)$tag_id, $modid, $catid);
+                $this->updateStats((int)$tag_id, $modid, $catid);
             }
         }
 
@@ -179,8 +184,9 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * Update count stats or tag
      *
      */
-    public function update_stats(int $tag_id, int $modid = 0, int $catid = 0): bool
+    final public function updateStats(int $tag_id, int $modid = 0, int $catid = 0): bool
     {
+        $tsCountObj = null;
         if (0 === $tag_id) {
             return true;
         }
@@ -240,7 +246,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
                 $criteria->add(new \Criteria('tag_catid', (string)$catid), 'AND');
                 $criteria->setLimit(1);
                 $tsCountObjs = $statsHandler->getAll($criteria);
-                if (\count($tsCountObjs) > 0) {
+                if ((is_countable($tsCountObjs) ? \count($tsCountObjs) : 0) > 0) {
                     $tsCountObj = \array_pop($tsCountObjs); // get 1st (only) item
                     $ts_id      = $tsCountObj->getVar('ts_id');
                     $tag_count  = $tsCountObj->getVar('tag_count');
@@ -290,23 +296,24 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param int                                  $start
      * @param null|\CriteriaElement|\CriteriaCompo $criteria  {@link Criteria}
      * @param null|array                           $fields
+     * @param bool                                 $asObject  flag indicating as object, otherwise as array
      * @param bool                                 $fromStats fetch from tag-stats table
      * @return array associative array of tags (id, term, status, count)
      */
-    public function &getByLimit($limit = Constants::UNLIMITED, $start = Constants::BEGINNING, \CriteriaElement $criteria = null, $fields = null, $fromStats = true): ?array
+    final public function &getByLimit($limit = Constants::UNLIMITED, $start = Constants::BEGINNING, ?\CriteriaElement $criteria = null, $fields = null, $asObject = true, $fromStats = true): ?array
     {//&getByLimit($criteria = null, $fromStats = true)
         $ret = [];
         if ($fromStats) {
-            $sql = "SELECT DISTINCT(o.{$this->keyName}), o.tag_term, o.tag_status, SUM(l.tag_count) AS count , l.tag_modid" . " FROM {$this->table} AS o LEFT JOIN {$this->table_stats} AS l ON l.{$this->keyName} = o.{$this->keyName}";
+            $sql = "SELECT DISTINCT(o.{$this->keyName}), o.tag_term, o.tag_status, SUM(l.tag_count) AS count , MAX(l.tag_modid) AS tag_modid" . " FROM {$this->table} AS o LEFT JOIN {$this->table_stats} AS l ON l.{$this->keyName} = o.{$this->keyName}";
         } else {
-            $sql = "SELECT DISTINCT(o.{$this->keyName}), o.tag_term, o.tag_status, COUNT(l.tl_id) AS count , l.tag_modid" . " FROM {$this->table} AS o LEFT JOIN {$this->table_link} AS l ON l.{$this->keyName} = o.{$this->keyName}";
+            $sql = "SELECT DISTINCT(o.{$this->keyName}), o.tag_term, o.tag_status, COUNT(l.tl_id) AS count , MAX(l.tag_modid) AS tag_modid" . " FROM {$this->table} AS o LEFT JOIN {$this->table_link} AS l ON l.{$this->keyName} = o.{$this->keyName}";
         }
 
         $limit = \is_int($limit) && ($limit >= 0) ? $limit : Constants::UNLIMITED;
         $start = \is_int($start) && ($start >= 0) ? $start : Constants::BEGINNING;
         $sort  = '';
         $order = '';
-        if (($criteria instanceof \CriteriaCompo) || ($criteria instanceof \Criteria)) {
+         if (\is_object($criteria) && \is_subclass_of($criteria, 'CriteriaElement')) {
             $sql   .= ' ' . $criteria->renderWhere();
             $sort  = $criteria->getSort();
             $order = $criteria->getOrder();
@@ -336,13 +343,14 @@ class TagHandler extends \XoopsPersistableObjectHandler
         }
 
         $result = $this->db->query($sql, $limit, $start);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
+            /** @var array $myrow */
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow[$this->keyName]] = [
                     'id'     => $myrow[$this->keyName],
-                    'term'   => \htmlspecialchars($myrow['tag_term'], \ENT_QUOTES | \ENT_HTML5),
+                    'term'   => HtmlBuilder::escape((string) $myrow['tag_term']),
                     'status' => $myrow['tag_status'],
-                    'modid'  => $myrow['tag_modid'],
+                    'modid'  => (int) ($myrow['tag_modid'] ?? 0),
                     'count'  => (int)$myrow['count'],
                 ];
             }
@@ -359,14 +367,14 @@ class TagHandler extends \XoopsPersistableObjectHandler
      *
      * @param null|\CriteriaElement|\CriteriaCompo $criteria {@link Criteria)
      */
-    public function getCount(\CriteriaElement $criteria = null): ?int
+    final public function getCount(?\CriteriaElement $criteria = null): ?int
     {
         /*
         $catid    = (int)($catid);
         $modid    = (int)($modid);
         */
         $sql = "SELECT COUNT(DISTINCT o.{$this->keyName})" . "    FROM {$this->table} AS o LEFT JOIN {$this->table_link} AS l ON l.{$this->keyName} = o.{$this->keyName}";
-        if (($criteria instanceof \CriteriaCompo) || ($criteria instanceof \Criteria)) {
+         if (\is_object($criteria) && \is_subclass_of($criteria, 'CriteriaElement')) {
             $sql .= ' ' . $criteria->renderWhere();
         }
         /*
@@ -380,9 +388,10 @@ class TagHandler extends \XoopsPersistableObjectHandler
 
         $sql =     $sql_select . " " . $sql_from . " " . $sql_where;
         */
-        $result = $this->db->query($sql);
-        if ($result instanceof \mysqli_result) {
-            [$ret] = (int)$this->db->fetchRow($result);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        if ($this->db->isResultSet($result)) {
+            $row = $this->db->fetchRow($result);
+            $ret = \is_array($row) ? (int)($row[0] ?? 0) : 0;
         } else {
             \trigger_error($this->db->error());
             $ret = 0;
@@ -397,7 +406,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param \CriteriaElement|null $criteria {@link Criteria}
      * @return array associative array of items[] => (id, modid, catid, time)
      */
-    public function getItems(\CriteriaElement $criteria = null): array
+    final public function getItems(?\CriteriaElement $criteria = null): array
     {
         $ret = [];
         $sql = '    SELECT o.tl_id, o.tag_itemid, o.tag_modid, o.tag_catid, o.tag_time';
@@ -407,7 +416,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         $start = Constants::BEGINNING;
         $sort  = '';
         $order = '';
-        if (($criteria instanceof \CriteriaCompo) || ($criteria instanceof \Criteria)) {
+         if (\is_object($criteria) && \is_subclass_of($criteria, 'CriteriaElement')) {
             $sql   .= ' ' . $criteria->renderWhere();
             $sort  = $criteria->getSort();
             $order = $criteria->getOrder();
@@ -434,7 +443,8 @@ class TagHandler extends \XoopsPersistableObjectHandler
         }
 
         $result = $this->db->query($sql, $limit, $start);
-        if ($result instanceof \mysqli_result) {
+        if ($this->db->isResultSet($result)) {
+            /** @var array $myrow */
             while (false !== ($myrow = $this->db->fetchArray($result))) {
                 $ret[$myrow['tl_id']] = [
                     'itemid' => $myrow['tag_itemid'],
@@ -457,7 +467,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param int $catid id of corresponding category, optional
      * @return int count
      */
-    public function getItemCount(int $tag_id, int $modid = 0, int $catid = 0): int
+    final public function getItemCount(int $tag_id, int $modid = 0, int $catid = 0): int
     {
         $ret = 0;
         if ($tag_id = $tag_id) {
@@ -472,13 +482,12 @@ class TagHandler extends \XoopsPersistableObjectHandler
             }
 
             $sql    = $sql_select . ' ' . $sql_from . ' ' . $sql_where;
-            $result = $this->db->query($sql);
-            if ($result instanceof \mysqli_result) {
-                [$temp] = $this->db->fetchRow($result);
-                $ret = (int)$temp[0];
+            $result = Utility::queryAndCheck($this->db, $sql);
+            if ($this->db->isResultSet($result)) {
+                $row = $this->db->fetchRow($result);
+                $ret = \is_array($row) ? (int)($row[0] ?? 0) : 0;
             } else {
                 \trigger_error($this->db->error());
-                $ret = 0;
             }
         }
 
@@ -491,7 +500,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param array $tags_array associative array of tags (id, term, status, count)
      * @return array tag data values for display
      */
-    public function getTagData(array $tags_array, int $font_max = 0, int $font_min = 0): array
+    final public function getTagData(array $tags_array, int $font_max = 0, int $font_min = 0): array
     {
         //        $tags_data_array = [];
         //        if (\is_array($tags_array) && !empty($tags_array)) {
@@ -521,7 +530,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         //                        'font'  => empty($count_interval) ? 100 : (int)$font_sz,
         //                        'level' => empty($count_max) ? 0 : (int)$level_sz,
         //                        'term'  => \urlencode($tag['term']),
-        //                        'title' => \htmlspecialchars($tag['term'], \ENT_QUOTES | \ENT_HTML5),
+        //                        'title' => HtmlBuilder::escapeOnce((string) $tag['term']),
         //                        'count' => $tag['count'],
         //                    ];
         //                }
@@ -534,7 +543,7 @@ class TagHandler extends \XoopsPersistableObjectHandler
         foreach ($tags_array as $tag) {
             $count_max   = \max($count_max, $tag['count']); // set counter to the max tag count
             $count_min   = \min(0, $count_min, $tag['count']); //set counter to the minimum for tag count
-            $tags_term[] = \mb_strtolower($tag['term']);
+            $tags_term[] = \mb_strtolower((string) $tag['term']);
         }
 
         if (!empty($tags_term)) {
@@ -549,12 +558,13 @@ class TagHandler extends \XoopsPersistableObjectHandler
 
         $tags_data_array = [];
         foreach ($tags_array as $tag) {
+            $rawTerm = \html_entity_decode((string) $tag['term'], \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
             $tags_data_array[] = [
                 'id'    => $tag['id'],
                 'font'  => $count_interval ? \floor(($tag['count'] - $count_min) * $font_ratio + $font_min) : 100,
                 'level' => empty($count_max) ? 0 : \floor(($tag['count'] - $count_min) * $level_limit / $count_max),
-                'term'  => \urlencode($tag['term']),
-                'title' => \htmlspecialchars($tag['term'], \ENT_QUOTES | \ENT_HTML5),
+                'term'  => \urlencode($rawTerm),
+                'title' => HtmlBuilder::escapeOnce((string) $tag['term']),
                 'count' => $tag['count'],
             ];
         }
@@ -566,10 +576,10 @@ class TagHandler extends \XoopsPersistableObjectHandler
     /**
      * Delete an object as well as links relying on it
      *
-     * @param \XoopsObject $object $object {@link Tag}
+     * @param \XoopsObject|Tag $object $object {@link Tag}
      * @param bool         $force  flag to force the query execution despite security settings
      */
-    public function delete(\XoopsObject $object, $force = true): bool
+    final public function delete(\XoopsObject $object, $force = true): bool
     {
         /* {@internal - this isn't needed if we type hint Tag object }}
         if (!is_object($object) || !$object->getVar($this->keyName)) {
@@ -619,9 +629,9 @@ class TagHandler extends \XoopsPersistableObjectHandler
      * @param string $field_object
      * @return bool true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool
+    final public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool
     {
-        require_once $GLOBALS['xoops']->path('/modules/tag/functions.recon.php');
+        require_once $GLOBALS['xoops']->path('/modules/tag/include/functions.recon.php');
 
         //mod_loadFunctions("recon");
         return \tag_cleanOrphan();

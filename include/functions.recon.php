@@ -12,8 +12,8 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           1.00
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  */
@@ -21,7 +21,9 @@
 use XoopsModules\Tag;
 use XoopsModules\Tag\Helper;
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 //defined('TAG_FUNCTIONS_INI') || require __DIR__ . '/functions.ini.php';
 define('TAG_FUNCTIONS_RECON_LOADED', true);
@@ -29,17 +31,20 @@ define('TAG_FUNCTIONS_RECON_LOADED', true);
 if (!defined('TAG_FUNCTIONS_RECON')) :
     define('TAG_FUNCTIONS_RECON', 1);
 
+    /**
+     * @return bool
+     */
     function tag_synchronization(): bool
     {
         /** @var \XoopsModuleHandler $moduleHandler */
         $moduleHandler = xoops_getHandler('module');
         $criteria      = new \CriteriaCompo(new \Criteria('isactive', '1'));
-        $criteria->add(new \Criteria('dirname', "('system', 'tag')", 'NOT IN'));
+        $criteria->add(new \Criteria('dirname', ['system', 'tag'], 'NOT IN'));
         $modules_obj = $moduleHandler->getObjects($criteria, true);
 
         /** @var Tag\LinkHandler $linkHandler */
         $linkHandler = Helper::getInstance()->getHandler('Link'); //@var \XoopsModules\Tag\Handler $tagHandler
-        $linkHandler->deleteAll(new \Criteria('tag_modid', '(' . implode(', ', array_keys($modules_obj)) . ')', 'NOT IN'), true);
+        $linkHandler->deleteAll(new \Criteria('tag_modid', array_keys($modules_obj), 'NOT IN'), true);
 
         foreach (array_keys($modules_obj) as $mid) {
             $dirname = $modules_obj[$mid]->getVar('dirname');
@@ -74,17 +79,17 @@ if (!defined('TAG_FUNCTIONS_RECON')) :
         $success = true;
         /* clear item-tag links */
         $sql     = "DELETE FROM {$tagHandler->table_link}" . " WHERE ({$tagHandler->keyName} NOT IN ( SELECT DISTINCT {$tagHandler->keyName} FROM {$tagHandler->table}) )";
-        $s1      = $tagHandler->db->queryF($sql);
+        $s1      = $tagHandler->db->exec($sql);
         $success = $success && $s1;
 
         /* remove empty stats-tag links */
         $sql     = "DELETE FROM {$tagHandler->table_stats} WHERE tag_count = 0";
-        $s1      = $tagHandler->db->queryF($sql);
+        $s1      = $tagHandler->db->exec($sql);
         $success = $success && $s1;
 
         /* clear stats-tag links */
         $sql     = "DELETE FROM {$tagHandler->table_stats}" . " WHERE ({$tagHandler->keyName} NOT IN ( SELECT DISTINCT {$tagHandler->keyName} FROM {$tagHandler->table}) )";
-        $s1      = $tagHandler->db->queryF($sql);
+        $s1      = $tagHandler->db->exec($sql);
         $success = $success && $s1;
 
         $sql     = "    DELETE FROM {$tagHandler->table_stats}"
@@ -92,12 +97,12 @@ if (!defined('TAG_FUNCTIONS_RECON')) :
                    . "                       WHERE  {$tagHandler->table_link}.tag_modid={$tagHandler->table_stats}.tag_modid"
                    . "                       AND  {$tagHandler->table_link}.tag_catid={$tagHandler->table_stats}.tag_catid"
                    . '                     )';
-        $s1      = $tagHandler->db->queryF($sql);
+        $s1      = $tagHandler->db->exec($sql);
         $success = $success && $s1;
 
         /* clear empty tags */
         $sql     = "DELETE FROM {$tagHandler->table}" . " WHERE ({$tagHandler->keyName} NOT IN ( SELECT DISTINCT {$tagHandler->keyName} FROM {$tagHandler->table_link}) )";
-        $s1      = $tagHandler->db->queryF($sql);
+        $s1      = $tagHandler->db->exec($sql);
         $success = $success && $s1;
 
         return $success;

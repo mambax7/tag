@@ -1,13 +1,13 @@
 <div id="help-template" class="outer">
     <h1 class="head">Help:
         <a class="ui-corner-all tooltip" href="<{$xoops_url}>/modules/tag/admin/index.php"
-           title="Back to the administration of Tag"> Tag <img src="<{xoAdminIcons home.png}>"
+           title="Back to the administration of Tag"> Tag <img src="<{xoAdminIcons 'home.png'}>"
                                                                      alt="Back to the Administration of Tag">
         </a></h1>
     <!-- -----Help Content ---------- -->
     <h2 class="odd">Plugin Development</h2>
     <div class="even marg10 boxshadow1">
-    <p>Below are instructions to be able to develop a Tag plugin for a XOOPS module.</p>
+    <p>Below are instructions for developing a Tag plugin for a XOOPS module.</p>
     </div>
 
     <h3 class="odd" id="checkbox_element">Tag Background</h3>
@@ -16,7 +16,7 @@
     </div>
     <h3 class="odd" id="checkbox_element">Develop a Plugin</h3>
     <div class="even marg10 boxshadow1">
-    <p>The following steps are needed to enable tag for a module ("mymodule"):</p>
+    <p>The following steps are needed to enable tags for a module ("mymodule"):</p>
     <ol>
       <li>Add tag input box to your module's item edit form (required)</li>
       <li>Add tag storage to your item submission page (required)</li>
@@ -73,7 +73,7 @@ $tagHandler->updateByItem('', $itemid, $GLOBALS['xoopsModule']->getVar('dirname'
     </table>
     </div>
 
-    <h3 class="odd" id="tag_input_box">Step 4: Define functions to build info of tagged itemse</h3>
+    <h3 class="odd" id="tag_input_box">Step 4: Define functions to build info of tagged items</h3>
     <div class="even marg10 boxshadow1">
     <table>
     <tbody>
@@ -98,7 +98,7 @@ function mymodule_tag_iteminfo(array &$items): bool
         }
     }
     $itemHandler = $helper->getHandler('Item', 'module');
-    $items_obj   = $itemHandler->getObjects(new \Criteria('itemid', '(' . implode(', ', $items_id) . ')', 'IN'), true);
+    $items_obj   = $itemHandler->getObjects(new \Criteria('itemid', $items_id, 'IN'), true);
 
     foreach (array_keys($items) as $cat_id) {
         foreach (array_keys($items[$cat_id]) as $item_id) {
@@ -108,7 +108,7 @@ function mymodule_tag_iteminfo(array &$items): bool
                 'uid'     => $item_obj->getVar('uid'),
                 'link'    => "view.item.php?itemid={$item_id}",
                 'time'    => $item_obj->getVar('item_time'),
-                'tags'    => \XoopsModules\Tag\Utility::tag_parse_tag($item_obj->getVar('item_tags', 'n')), // optional
+                'tags'    => \XoopsModules\Tag\Utility::parseTag($item_obj->getVar('item_tags', 'n')), // optional
                 'content' => '',
             ];
         }
@@ -171,7 +171,7 @@ require_once $GLOBALS['xoops']->path('/modules/tag/view.tag.php');
     <div class="even marg10 boxshadow1">
     <table>
     <tbody>
-    <tr><td>File:</td><td>xoopsversion.php</td></tr>
+    <tr><td>File:</td><td>xoops_version.php</td></tr>
     <tr><td>Code:</td>
     <td><{literal}>
 <code>/*
@@ -206,7 +206,7 @@ $modversion['blocks'][] = [
     'template'    => 'mymodule_tag_block_top.tpl',
 ];
 <{/literal}></code></td></tr>
-    <tr><td>File:</td><td>./blocks/module_block_tag.php</td></tr>
+    <tr><td>File:</td><td>./blocks/mymodule_block_tag.php</td></tr>
     <tr><td>Code:</td>
     <td><{literal}>
 <code>/**
@@ -232,10 +232,10 @@ function mymodule_tag_block_cloud_edit($options)
 }
 
 /**
- * @param $options
- * @return array
+ * @param array $options
+ * @return array|false
  */
-function mymodule_tag_block_top_show($options)
+function mymodule_tag_block_top_show(array $options)
 {
     require_once $GLOBALS['xoops']->path('/modules/tag/blocks/block.php');
 
@@ -243,10 +243,10 @@ function mymodule_tag_block_top_show($options)
 }
 
 /**
- * @param $options
- * @return string
+ * @param array $options
+ * @return string|null
  */
-function mymodule_tag_block_top_edit($options)
+function mymodule_tag_block_top_edit(array $options): ?string
 {
     require_once $GLOBALS['xoops']->path('/modules/tag/blocks/block.php');
 
@@ -258,7 +258,7 @@ function mymodule_tag_block_top_edit($options)
     <td><{literal}>
 <code><{include file = 'db:tag_block_cloud.tpl'}>
     <{/literal}></code></td></tr>
-    <tr><td>File:</td><td>./templates/mymodule_tag_block_top.php</td></tr>
+    <tr><td>File:</td><td>./templates/mymodule_tag_block_top.tpl</td></tr>
     <tr><td>Code:</td>
     <td><{literal}>
 <code><{include file = 'db:tag_block_top.tpl'}>

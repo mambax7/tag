@@ -12,18 +12,22 @@
 /**
  * XOOPS tag management module
  *
- * @copyright      {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license        {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright      {@link https://xoops.org/ The XOOPS Project}
+ * @license        {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author         Taiwen Jiang <phppp@users.sourceforge.net>
  * @author         ZySpec <zyspec@yahoo.com>
  * @since          2.33
  */
 
 use Xmf\Request;
-use XoopsModules\Randomquote\Constants;
-use XoopsModules\Tag\Helper;
+use XoopsModules\Tag\{
+    Constants,
+    Helper
+};
 
-defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 XoopsLoad::load('XoopsFilterInput');
 
@@ -55,7 +59,7 @@ function randomquote_tag_iteminfo(array &$items): bool
     }
 
     $criteria = new \CriteriaCompo();
-    $criteria->add(new \Criteria('id', '(' . implode(',', $items_id) . ')', 'IN'));
+    $criteria->add(new \Criteria('id', $items_id, 'IN'));
     $criteria->add(new \Criteria('quote_status', (string)Constants::STATUS_ONLINE));
 
     /** @var \XoopsModules\Randomquote\QuotesHandler $itemHandler */
@@ -70,8 +74,8 @@ function randomquote_tag_iteminfo(array &$items): bool
                 'title'   => $quoteObj,
                 //'uid' => $quoteObj->getVar("uid"),
                 'link'    => "index.php?id={$item_id}",
-                'time'    => strtotime($quoteObj->getVar('create_date')),
-                //'tags' => \XoopsModules\Tag\Utility::tag_parse_tag($quoteObj->getVar("item_tag", "n")), // optional
+                'time'    => strtotime((string) $quoteObj->getVar('create_date')),
+                //'tags' => \XoopsModules\Tag\Utility::parseTag($quoteObj->getVar("item_tag", "n")), // optional
                 'content' => '',
             ];
         }
@@ -90,7 +94,7 @@ function randomquote_tag_synchronization(int $mid): bool
 {
     /** @var \XoopsModules\Randomquote\QuotesHandler $itemHandler */
     $itemHandler = \XoopsModules\Randomquote\Helper::getInstance()->getHandler('Quotes');
-    /** @var \XoopsModules\Tag\LinkHandler $itemHandler */
+    /** @var LinkHandler $itemHandler */
     $linkHandler = Helper::getInstance()->getHandler('Link');
 
     $result = false;
@@ -104,7 +108,7 @@ function randomquote_tag_synchronization(int $mid): bool
         if (($rqModule instanceof \XoopsModule) && $rqModule->isactive() && ($rqModule->mid() == $mid)) {
             // clear tag-item links
             $sql    = "DELETE FROM {$linkHandler->table}" . " WHERE tag_modid = {$mid}" . ' AND (tag_itemid NOT IN' . " (SELECT DISTINCT {$itemHandler->keyName}" . " FROM {$itemHandler->table} WHERE {$itemHandler->table}.quote_status = " . Constants::STATUS_ONLINE . '))';
-            $result = $linkHandler->db->queryF($sql);
+            $result = $linkHandler->db->exec($sql);
         }
     }
 

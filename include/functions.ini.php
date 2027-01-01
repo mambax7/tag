@@ -12,8 +12,8 @@
 /**
  * XOOPS tag management module
  *
- * @copyright       {@link https://sourceforge.net/projects/xoops/ The XOOPS Project}
- * @license         {@link https://www.fsf.org/copyleft/gpl.html GNU public license}
+ * @copyright       {@link https://xoops.org/ The XOOPS Project}
+ * @license         {@link https://www.gnu.org/licenses/gpl-2.0.html GNU GPL 2.0 or later}
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  * @since           1.00
  */
@@ -30,14 +30,14 @@ define('TAG_FUNCTIONS_INI', 1);
 
 /**
  * @return array|mixed|null
- * @deprecated - use {@see Utility::tag_load_config()} method instead
+ * @deprecated - use {@see Utility::loadConfig()} method instead
  */
 function tag_load_config()
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::" . __FUNCTION__ . ' method instead.' . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::loadConfig() method instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
     static $moduleConfig;
@@ -60,7 +60,7 @@ function tag_load_config()
             }
             unset($configs);
         }
-        if (is_file($GLOBALS['xoops']->path('/modules/tag/include/plugin.php'))) {
+        if (\is_file($GLOBALS['xoops']->path('/modules/tag/include/plugin.php'))) {
             $customConfig = require $GLOBALS['xoops']->path('/modules/tag/include/plugin.php');
             $moduleConfig = array_merge($moduleConfig, $customConfig);
         }
@@ -70,15 +70,15 @@ function tag_load_config()
 }
 
 /**
- * @deprecated - use {@see Utility::tag_define_url_delimiter()} method instead
+ * @deprecated - use {@see Utility::defineUrlDelimiter()} method instead
  * return void
  */
 function tag_define_url_delimiter(): void
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::" . __FUNCTION__ . ' method instead.' . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::defineUrlDelimiter()" .  ' method instead.' . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
     if (defined('URL_DELIMITER')) {
@@ -97,17 +97,18 @@ function tag_define_url_delimiter(): void
 
 /**
  * @return array|mixed
- * @deprecated - use {@see Utility::tag_get_delimiter()} method instead
+ * @deprecated - use {@see Utility::getDelimiter()} method instead
  */
 function tag_get_delimiter()
 {
     $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-    trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
+    \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}", E_USER_DEPRECATED);
     $GLOBALS['xoopsLogger']->addDeprecated(
-        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::" . __FUNCTION__ . ' method instead.' . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
+        'Tag Module: ' . __FUNCTION__ . " function is deprecated since Tag 2.3.4, please use 'Tag\Utility::getDelimiter() method instead." . " Called from {$trace[0]['file']} line {$trace[0]['line']}"
     );
 
-    xoops_loadLanguage('config', 'tag');
+    $helper = \XoopsModules\Tag\Helper::getInstance();
+    $helper->loadLanguage('config');
     $retVal = [',', ' ', '|', ';'];
 
     if (!empty($GLOBALS['tag_delimiter'])) {

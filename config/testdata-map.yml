@@ -1,0 +1,17 @@
+format: 1
+module: tag
+locales:
+  english: en_US
+  arabic: ar_EG
+tables:
+- name: tag_tag
+  rows: count
+  key: tag_id
+  fields:
+    tag_term:
+      unique: "sample-campus-tag"
+    tag_status: 1
+- name: tag_link
+  rows: keep
+- name: tag_stats
+  rows: keep
