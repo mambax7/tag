@@ -1,10 +1,13 @@
-<h5>3.0.0 RC1          [2026-12-16]</h5>  Requires: XOOPS 2.7.5+, PHP 8.2+ (verified on PHP 8.2.36 & 8.6.0), bundled Xoops\ModuleTools & Xoops\Helpers
+<h5>3.0.0 RC1          [2026-12-16]</h5>  Requires: XOOPS 2.7.8+, PHP 8.2+ (verified on PHP 8.2.36 & 8.6.0), bundled Xoops\ModuleTools & Xoops\Helpers
 <hr>
 - migrated from local class/Common to bundled Xoops\ModuleTools and Xoops\Helpers (Pagination, HtmlBuilder, Url::onSiteTarget, Data::toQueryString)
 - ensured PHP 8.2 to 8.6 compatibility, including TagHandler count row destructuring and array/type safety
 - standardized request input on Xmf\Request and tightened CSRF/permission checks across public and admin endpoints
 - preserved modid filter across list pagination, More link, and view item pagination
 - updated templates to SmartyExtensions plugins (render_pagination, render_alert) with logical RTL CSS and added Arabic language files
+- needs XOOPS 2.7.8 or later, because the administration uses ModuleTools 1.12 (mamba)
+- sample code uses the current class name of the tag field (mamba)
+- standard checks and release job of the XOOPS modules (mamba)
 
 <h5>2.35.0 RC 2          [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.27,  PHP 8.1.2
 <hr>

@@ -62,7 +62,7 @@ The following steps are needed to enable tag for a module ("mymodule"):
 // File: edit.item.php
 if (\class_exists(\XoopsModules\Tag\Form\FormTag::class) && xoops_isActiveModule('tag')) {
     $itemid = $item_obj->isNew() ? 0 : $item_obj->getVar('itemid');
-    $form_item->addElement(new \XoopsModules\Tag\FormTag('item_tag', 60, 255, $itemid, $catid = 0));
+    $form_item->addElement(new \XoopsModules\Tag\Form\FormTag('item_tag', 60, 255, $itemid, $catid = 0));
 }
 
 

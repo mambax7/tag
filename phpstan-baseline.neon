@@ -1,0 +1,757 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^PHPDoc tag @var with type xos_opal_Theme is not subtype of native type array\<mixed\>\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: blocks/block.php
+
+		-
+			message: '#^Offset ''max'' on string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: class/Form/FormValidatedInput.php
+
+		-
+			message: '#^Offset ''min'' on string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: class/Form/FormValidatedInput.php
+
+		-
+			message: '#^Offset ''type'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: class/Form/FormValidatedInput.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: class/Helper.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$serialized with type bool\|string is not subtype of native type bool\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: class/Issues.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tag_catid is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tag_id is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tag_itemid is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tag_modid is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tag_time is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Link\:\:\$tl_id is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Link.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Stats\:\:\$tag_catid is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Stats.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Stats\:\:\$tag_count is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Stats.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Stats\:\:\$tag_id is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Stats.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Stats\:\:\$tag_modid is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Stats.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Stats\:\:\$ts_id is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Stats.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Tag\:\:\$tag_count is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Tag.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Tag\:\:\$tag_id is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Tag.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Tag\:\:\$tag_status is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Tag.php
+
+		-
+			message: '#^Property XoopsModules\\Tag\\Tag\:\:\$tag_term is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: class/Tag.php
+
+		-
+			message: '#^Call to an undefined method CriteriaElement\:\:renderWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: class/TagHandler.php
+
+		-
+			message: '#^Comparison operation "\>\=" between int\<0, max\> and 0 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 2
+			path: class/TagHandler.php
+
+		-
+			message: '#^Method XoopsModules\\Tag\\TagHandler\:\:getCount\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: class/TagHandler.php
+
+		-
+			message: '#^Parameter \#1 \$xoopsDB of static method Xoops\\ModuleTools\\Common\\SysUtility\:\:queryAndCheck\(\) expects XoopsMySQLDatabase, XoopsDatabase given\.$#'
+			identifier: argument.type
+			count: 2
+			path: class/TagHandler.php
+
+		-
+			message: '#^Return type \(array\|null\) of method XoopsModules\\Tag\\TagHandler\:\:getByLimit\(\) should be covariant with return type \(array\) of method XoopsPersistableObjectHandler\:\:getByLimit\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: class/TagHandler.php
+
+		-
+			message: '#^Return type \(int\|null\) of method XoopsModules\\Tag\\TagHandler\:\:getCount\(\) should be covariant with return type \(int\) of method XoopsPersistableObjectHandler\:\:getCount\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: class/TagHandler.php
+
+		-
+			message: '#^Variable \$myrow in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 3
+			path: class/TagHandler.php
+
+		-
+			message: '#^Constant URL_DELIMITER not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: class/Tagbar.php
+
+		-
+			message: '#^Path in require_once\(\) "/libs/altsys/class/D3LanguageManager\.class\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: include/common.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: include/functions.recon.php
+
+		-
+			message: '#^PHPDoc tag @var with type array is not subtype of native type list\<string\>\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: include/issues.php
+
+		-
+			message: '#^Parameter \#4 \$errline of method XoopsLogger\:\:handleError\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: include/issues.php
+
+		-
+			message: '#^Call to function is_countable\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 5
+			path: include/onupdate.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: include/search.inc.php
+
+		-
+			message: '#^PHPDoc tag @var with type array is not subtype of native type list\<string\>\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: include/search.inc.php
+
+		-
+			message: '#^Parameter \#2 \$default of static method Xmf\\Request\:\:getCmd\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: list.tag.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Article\\ArticleHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/article.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Article\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/article.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Article\\ArticleHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/article.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Tag\\LinkHandler is not subtype of type XoopsModules\\Article\\ArticleHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/article.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Extgallery\\PublicPhotoHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/extgallery.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Extgallery\\Helper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/extgallery.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Extgallery\\PublicPhotoHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/extgallery.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum.php
+
+		-
+			message: '#^Access to property \$table on an unknown class XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Myalbum\\TextHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Myalbum\\Helper\.$#'
+			identifier: class.notFound
+			count: 3
+			path: plugin/myalbum.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Myalbum\\TextHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Myalbum\\TextHandler is not subtype of type XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/myalbum.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class Myalbum0PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^Access to property \$table on an unknown class Myalbum0PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Myalbum\\TextHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Myalbum\\Helper\.$#'
+			identifier: class.notFound
+			count: 4
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class Myalbum0PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Myalbum\\TextHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Myalbum\\TextHandler is not subtype of type XoopsModules\\Myalbum\\PhotosHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/myalbum0.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class Myalbum1PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum1.php
+
+		-
+			message: '#^Access to property \$table on an unknown class Myalbum1PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum1.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class Myalbum1PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum1.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Myalbum\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum1.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class Myalbum1PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum1.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class Myalbum2PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum2.php
+
+		-
+			message: '#^Access to property \$table on an unknown class Myalbum2PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum2.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class Myalbum2PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/myalbum2.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Myalbum\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum2.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class Myalbum2PhotosHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/myalbum2.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class XoopsModules\\Newbb\\TopicHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/newbb.php
+
+		-
+			message: '#^Access to property \$table on an unknown class XoopsModules\\Newbb\\TopicHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/newbb.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Newbb\\TopicHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/newbb.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Newbb\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/newbb.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Newbb\\TopicHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/newbb.php
+
+		-
+			message: '#^Access to constant PUBLISHER_STATUS_PUBLISHED on an unknown class XoopsModules\\Publisher\\Constants\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/publisher.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Publisher\\ItemHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/publisher.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Publisher\\Helper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/publisher.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Publisher\\ItemHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/publisher.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Publisher\\ItemHandler is not subtype of native type XoopsPersistableObjectHandler\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: plugin/publisher.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Tag\\LinkHandler is not subtype of type XoopsModules\\Publisher\\ItemHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/publisher.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class LinkHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Access to property \$table on an unknown class LinkHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Access to undefined constant XoopsModules\\Tag\\Constants\:\:STATUS_ONLINE\.$#'
+			identifier: classConstant.notFound
+			count: 2
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Randomquote\\QuotesHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Randomquote\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/randomquote.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class LinkHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/randomquote.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Randomquote\\QuotesHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/randomquote.php
+
+		-
+			message: '#^PHPDoc tag @var with type LinkHandler is not subtype of type XoopsModules\\Randomquote\\QuotesHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: plugin/randomquote.php
+
+		-
+			message: '#^Access to constant SF_STATUS_NEW_ANSWER on an unknown class XoopsModules\\Smartfaq\\Constants\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^Access to constant SF_STATUS_PUBLISHED on an unknown class XoopsModules\\Smartfaq\\Constants\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Smartfaq\\FaqHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^Instantiated class XoopsModules\\Smartfaq\\FaqHandler not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$items with type mixed is not subtype of native type array\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^PHPDoc tag @var above a function has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: plugin/smartfaq.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Smartsection\\ItemHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/smartsection.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Smartsection\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/smartsection.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Smartsection\\ItemHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/smartsection.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Tag\\LinkHandler is not subtype of type XoopsModules\\Smartsection\\ItemHandler\.$#'
+			identifier: varTag.type
+			count: 1
+			path: plugin/smartsection.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class XoopsModules\\Tdmdownloads\\DownloadsHandler\.$#'
+			identifier: class.notFound
+			count: 3
+			path: plugin/tdmdownloads.php
+
+		-
+			message: '#^Access to property \$table on an unknown class XoopsModules\\Tdmdownloads\\DownloadsHandler\.$#'
+			identifier: class.notFound
+			count: 3
+			path: plugin/tdmdownloads.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Tdmdownloads\\DownloadsHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/tdmdownloads.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Tdmdownloads\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/tdmdownloads.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Tdmdownloads\\DownloadsHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/tdmdownloads.php
+
+		-
+			message: '#^Call to method getStoriesByIds\(\) on an unknown class XoopsModules\\News\\NewsStory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/vnews.php
+
+		-
+			message: '#^Instantiated class XoopsModules\\News\\NewsStory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/vnews.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Xfaq\\FaqHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xfaq.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Xfaq\\FaqHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xfaq.php
+
+		-
+			message: '#^PHPDoc tag @var with type XoopsModules\\Xfaq\\FaqHandler is not subtype of native type XoopsPersistableObjectHandler\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: plugin/xfaq.php
+
+		-
+			message: '#^Access to property \$keyName on an unknown class XoopsModules\\Xforum\\PostHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xforum.php
+
+		-
+			message: '#^Access to property \$table on an unknown class XoopsModules\\Xforum\\PostHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/xforum.php
+
+		-
+			message: '#^Call to method getObjects\(\) on an unknown class XoopsModules\\Xforum\\PostHandler\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xforum.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Xforum\\Helper\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/xforum.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$itemHandler contains unknown class XoopsModules\\Xforum\\PostHandler\.$#'
+			identifier: class.notFound
+			count: 2
+			path: plugin/xforum.php
+
+		-
+			message: '#^Cannot access property \$keyName on bool\|XoopsObjectHandler\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: plugin/xmnews.php
+
+		-
+			message: '#^Cannot access property \$table on bool\|XoopsObjectHandler\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: plugin/xmnews.php
+
+		-
+			message: '#^Cannot call method getObjects\(\) on bool\|XoopsObjectHandler\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: plugin/xmnews.php
+
+		-
+			message: '#^Call to deprecated method queryF\(\) of class XoopsDatabase\.$#'
+			identifier: method.deprecated
+			count: 1
+			path: plugin/xnews.php
+
+		-
+			message: '#^Call to method getStoriesByIds\(\) on an unknown class XoopsModules\\Xnews\\NewsStory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xnews.php
+
+		-
+			message: '#^Instantiated class XoopsModules\\Xnews\\NewsStory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: plugin/xnews.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class XoopsModules\\Mymodule\\Helper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: sample.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: sample.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: view.tag.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: view.tag.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: view.tag.php

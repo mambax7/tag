@@ -5,7 +5,7 @@
     <p>Tag collects the keywords of articles, forum topics and other content in one place. Visitors choose a keyword and see everything about it, whichever module it comes from. Blocks show the most used keywords as a list or a cloud.</p>
 
     <h2 id="installation">Installation</h2>
-    <p>Tag needs PHP 8.2 and XOOPS 2.7.5, or later versions of them.</p>
+    <p>Tag needs PHP 8.2 and XOOPS 2.7.8, or later versions of them.</p>
     <ol>
         <li>For an update, first back up the database, the folder <code>modules/tag</code> and the uploads.</li>
         <li>Copy the folder <code>tag</code> into the <code>modules</code> folder of your site.</li>

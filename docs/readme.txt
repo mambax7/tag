@@ -11,4 +11,4 @@ own tag handling scripts.
  _____________________________________________________________________
 
 - PHP version >= 5.3.7
-- XOOPS version >= 2.5.10
+- XOOPS version >= 2.7.8
